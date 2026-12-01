@@ -124,7 +124,70 @@ def make_textures():
     return {k: cv2.imencode(".png", v)[1].tobytes() for k, v in out.items()}
 
 
-def load_ground():
+def paint_sandtable_ground(img, polys):
+    """Bake the reviewed road, garden, water and court overlays into the GLB ground."""
+    def color(rgb):
+        return tuple(bytes.fromhex(rgb)[::-1])
+
+    def pixels(points):
+        return np.array([(round(x * PLAN_W / 639), round(y * PLAN_H / 851))
+                         for x, y in points], dtype=np.int32)
+
+    def line(points, rgb, width, closed=False):
+        cv2.polylines(img, [pixels(points)], closed, color(rgb), width, cv2.LINE_AA)
+
+    def fill(points, rgb):
+        cv2.fillPoly(img, [pixels(points)], color(rgb), lineType=cv2.LINE_AA)
+
+    roads = (
+        ([(116,0),(124,70),(123,131),(119,207),(110,282),(95,348),(76,415),
+          (50,486),(20,556),(0,599)], 38, True),
+        ([(23,575),(82,605),(153,650),(229,701),(305,749),(381,799),(457,847)], 33, True),
+        ([(429,131),(445,155),(474,184),(499,213),(520,246),(536,287),(544,332),
+          (544,376),(537,424),(519,471),(489,511),(452,545),(409,569),(363,585),
+          (315,593),(264,588),(216,574),(173,555),(129,534),(85,516)], 15, False),
+    )
+    for points, width, divided in roads:
+        line(points, "a59f8f", width + 4)
+        line(points, "515653" if divided else "797a70", width)
+        if divided:
+            line(points, "778369", width // 6)
+    for points in ([(159,335),(185,338),(212,348),(225,351)],
+                   [(258,128),(260,188),(261,252),(261,303),(257,317)],
+                   [(276,391),(286,414),(296,446),(308,474)],
+                   [(228,380),(212,398),(201,423)], [(294,331),(313,315),(330,300)]):
+        line(points, "cab88f", 10)
+    def ring(rx, ry):
+        return [(262 + rx * math.cos(i * math.tau / 64),
+                 356 + ry * math.sin(i * math.tau / 64)) for i in range(64)]
+    line(ring(45, 43), "cab88f", 10, True)
+    fill(ring(24, 23), "cab48c")
+    fill(ring(9, 8), "597851")
+    for poly in polys:
+        if poly["class"] != "water":
+            continue
+        points = [((x * 1.81 + PLAN_W / 2) * 639 / PLAN_W,
+                   (z * 1.81 + PLAN_H / 2) * 851 / PLAN_H) for x, z in poly["points"]]
+        line(points, "536549", 12, True)
+        line(points, "a09879", 5, True)
+        fill(points, "579eaf")
+
+    def court(u, v, w, d, rgb):
+        fill([(289 + 43*x - y, 643 + 88*y)
+              for x, y in ((u,v),(u+w,v),(u+w,v+d),(u,v+d))], rgb)
+    court(0, 0, 1, 1, "a56861")
+    for col in range(3):
+        for row in range(3):
+            u, v = .035 + .32*col, .028 + .255*row
+            court(u, v, .29, .232, "e1dcbe")
+            court(u+.009, v+.006, .272, .220, "597f66")
+            court(u, v+.114, .29, .006, "e1dcbe")
+            for z in (v+.008, v+.194):
+                court(u+.09, z, .110, .036, "9e655e")
+        court(.035+.32*col, .810, .29, .16, "b9a084")
+
+
+def load_ground(polys):
     """读取官方规划图并做成 3D 地面贴图（2026-11-12 按校史馆沙盘实拍校准）：
     ① 擦除图例/指北针/比例尺区（沙盘上没有这些）；
     ② 细红线条（用地红线、编号圆点）去除——形态学保大去小，操场跑道大色块不受影响；
@@ -173,6 +236,7 @@ def load_ground():
         if ring:
             small[y0:y1, x0:x1] = np.median(np.array(ring, np.uint8), axis=0).astype(np.uint8)
 
+    paint_sandtable_ground(small, polys)
     ok, buf = cv2.imencode(".jpg", small, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
     return buf.tobytes() if ok else b""
 
@@ -435,6 +499,8 @@ def building_identity(poly):
 
 
 def build_parts(polys, details=None):
+    with open(os.path.join(ROOT, "data", "dorm_shapes.json"), encoding="utf-8") as file:
+        dorm_ids = set(json.load(file)["buildings"])
     parts = []
     # 地基底板：把图纸地面“托”在一块实土色薄板上，避免建筑像悬空贴图
     slab = TMesh()
@@ -480,7 +546,12 @@ def build_parts(polys, details=None):
         if fk in FLOOR_TABLE:
             h = FLOOR_TABLE[fk] * 3.2 + 1.2
         roof_key = "roof"
-        if cx > 100 and area >= 800:
+        building_id = p.get("id") or ""
+        dorm = building_id in dorm_ids
+        teaching = re.fullmatch(r"building_025[a-dg-j][1-4]", building_id)
+        if dorm or teaching:
+            roof_key = "solid_52616a" if dorm else "solid_575b5d"
+        elif cx > 100 and area >= 800:
             roof_key = "roof_blue"  # 东侧宿舍板楼：蓝灰顶
         elif area < 700 and ((int(cx * 13 + cz * 7)) % 3 + 3) % 3 == 0:
             roof_key = "roof_warm"  # 小体量建筑点缀橙黄顶
@@ -489,6 +560,8 @@ def build_parts(polys, details=None):
             body.tri([(a, h, b) for a, b in t], (0, 1, 0),
                      [uv_top(a, b) for a, b in t])
         wall_key = "tower_wall" if h >= 25 else "building"
+        if dorm or teaching:
+            wall_key = "dorm_wall" if dorm else "teaching_wall"
         for i in range(len(pts)):
             a, b = pts[i], pts[(i + 1) % len(pts)]
             length = max(math.dist(a, b), 1.0)
@@ -615,23 +688,8 @@ def gate_geometry(cx, cz, span=22.0, ph=9.0):
                 (cx + 1.5, ph, cz + dz + 1.5), (cx - 1.5, ph, cz + dz + 1.5)],
                (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
         parts.append((m, "solid_d9dde0"))
-    beam = TMesh()
-    beam.quad([(cx - span / 2 - 1, ph, cz - 1.5), (cx + span / 2 + 1, ph, cz - 1.5),
-               (cx + span / 2 + 1, ph + 1.8, cz - 1.5), (cx - span / 2 - 1, ph + 1.8, cz - 1.5)],
-              (0, 0, -1), [(0, 0), (1, 0), (1, 1), (0, 1)])
-    beam.quad([(cx + span / 2 + 1, ph, cz + 1.5), (cx - span / 2 - 1, ph, cz + 1.5),
-               (cx - span / 2 - 1, ph + 1.8, cz + 1.5), (cx + span / 2 + 1, ph + 1.8, cz + 1.5)],
-              (0, 0, 1), [(0, 0), (1, 0), (1, 1), (0, 1)])
-    beam.quad([(cx - span / 2 - 1, ph + 1.8, cz - 1.5), (cx + span / 2 + 1, ph + 1.8, cz - 1.5),
-               (cx + span / 2 + 1, ph + 1.8, cz + 1.5), (cx - span / 2 - 1, ph + 1.8, cz + 1.5)],
-              (0, 1, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
-    beam.quad([(cx - span / 2 - 1, ph, cz - 1.5), (cx - span / 2 - 1, ph, cz + 1.5),
-               (cx - span / 2 - 1, ph + 1.8, cz + 1.5), (cx - span / 2 - 1, ph + 1.8, cz - 1.5)],
-              (-1, 0, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
-    beam.quad([(cx + span / 2 + 1, ph, cz - 1.5), (cx + span / 2 + 1, ph, cz + 1.5),
-               (cx + span / 2 + 1, ph + 1.8, cz + 1.5), (cx + span / 2 + 1, ph + 1.8, cz - 1.5)],
-              (1, 0, 0), [(0, 0), (1, 0), (1, 1), (0, 1)])
-    parts.append((beam, "solid_cfc9bb"))
+    beam = obox(cx, cz, 1, 0, 0, 1, 1.8, span / 2, ph, ph + 1.5)
+    parts.append((beam, "solid_cccfc8"))
     return parts
 
 
@@ -695,7 +753,33 @@ def stadium_geometry(cx, cz, ax, bz, axi, bzi, seg=28):
         a, b = I[i], I[(i + 1) % len(I)]
         disc.tri([(cx, H2, cz), (a[0], H2, a[1]), (b[0], H2, b[1])],
                  (0, 1, 0), [(.5, .5), (0, 0), (1, 0)])
-    return [(ring, "solid_c96a5c"), (disc, "solid_5f9e46")]
+    red, white = TMesh(), TMesh()
+    w, d, line = axi*.53, bzi*.29, .5
+
+    def rect(mesh, x0, z0, x1, z1, y):
+        mesh.quad([(cx+x0,y,cz+z0), (cx+x0,y,cz+z1),
+                   (cx+x1,y,cz+z1), (cx+x1,y,cz+z0)],
+                  (0,1,0), [(0,0),(0,1),(1,1),(1,0)])
+
+    def outline(x0, z0, x1, z1):
+        rect(white,x0,z0,x1,z0+line,.24)
+        rect(white,x0,z1-line,x1,z1,.24)
+        rect(white,x0,z0+line,x0+line,z1-line,.24)
+        rect(white,x1-line,z0+line,x1,z1-line,.24)
+
+    for lo, hi in ((-d,-d*.71),(d*.71,d)):
+        rect(red,-w*.56,lo,w*.56,hi,.21)
+        outline(-w*.56,lo,w*.56,hi)
+    for mesh, radius, h in ((white,w*.30,.22),(red,w*.30-line,.23)):
+        for i in range(40):
+            a, b = -i*math.tau/40, -(i+1)*math.tau/40
+            mesh.tri([(cx,h,cz),(cx+radius*math.cos(a),h,cz+radius*math.sin(a)),
+                      (cx+radius*math.cos(b),h,cz+radius*math.sin(b))],
+                     (0,1,0),[(0,0),(1,0),(0,1)])
+    outline(-w,-d,w,d)
+    rect(white,-w,-line/2,w,line/2,.245)
+    return [(ring,"solid_b96561"),(disc,"solid_4e7950"),
+            (red,"solid_ab6662"),(white,"solid_eae5d2")]
 
 
 def long_edges(pts):
@@ -925,10 +1009,12 @@ def build_glb(parts, ground, textures=None):
             mats.append({"name": key, "doubleSided": True,
                          "pbrMetallicRoughness": {"baseColorFactor": [38/255, 43/255, 48/255, 1.0],
                                                   "metallicFactor": 0.0, "roughnessFactor": 0.85}})
-        elif key == "building" and wall_tex_index is not None:
+        elif key in ("building", "dorm_wall", "teaching_wall") and wall_tex_index is not None:
+            tint = {"dorm_wall": [1, .88, .72, 1],
+                    "teaching_wall": [.96, .97, .93, 1]}.get(key, [1, 1, 1, 1])
             mats.append({"name": key, "doubleSided": True,
                          "pbrMetallicRoughness": {"baseColorTexture": {"index": wall_tex_index},
-                                                  "baseColorFactor": [1, 1, 1, 1],
+                                                  "baseColorFactor": tint,
                                                   "metallicFactor": 0.0, "roughnessFactor": 0.95}})
         elif key == "building" and tex_index_by_name.get("tower_wall") is not None and False:
             pass  # 占位（building 材质保持在下方分支）
@@ -1048,7 +1134,7 @@ canvas{width:100%;height:auto;background:#eef3f7;border:1px solid #eaeef2;displa
 <div class="pane"><h3>对标效果图（徽派写实渲染）</h3><img src="data:image/jpeg;base64,__REF__" alt="对标"></div>
 </div>
 <h2>校园地图与三维预览</h2>
-<div class="ctl"><button onclick="setView(2)">俯视地图</button> <button onclick="setView(3)">三维预览</button> <button onclick="setView(4)">R2效果视角</button>
+<div class="ctl"><button onclick="setView(2)">俯视地图</button> <button onclick="setView(3)">三维预览</button> <button onclick="setView(4)">R2效果视角</button> <button onclick="setView(5)">沙盘全景</button>
 <span id="hint">默认俯视图：真实规划图 + 楼栋填色 + 中文标注 + 100m 比例尺</span></div>
 <div class="ctl"><label>宿舍楼 <select id="dormPick"><option value="">选择宿舍</option></select></label>
 <label> 楼层 <select id="floorPick" disabled><option value="0">整栋</option><option value="1">1 层</option><option value="2">2 层</option><option value="3">3 层</option><option value="4">4 层</option><option value="5">5 层</option><option value="6">6 层</option></select></label> <span>规划图楼层示意</span></div>
@@ -1060,6 +1146,8 @@ canvas{width:100%;height:auto;background:#eef3f7;border:1px solid #eaeef2;displa
 <button id="walkbtn" onclick="toggleWalk()">🚶 进入漫游</button></div>
 <div class="note">共 __COUNT__ 个真实轮廓。来源：学校发展规划处公开总平面规划图；实拍来自公开媒体转载，版权归原发布方。教学展示用途 · 示意性布局 · 非测绘成果。</div>
 <script>
+const teachingFootprints={"26,-200":"building_025a1","41,-178":"building_025a2","19,-180":"building_025a3","48,-199":"building_025a4","0,-177":"building_025b1","8,-165":"building_025b2","-7,-163":"building_025b3","16,-178":"building_025b4","53,-144":"building_025c1","57,-118":"building_025c2","37,-128":"building_025c3","72,-134":"building_025c4","21,-133":"building_025d1","23,-119":"building_025d2","8,-123":"building_025d3","36,-128":"building_025d4","16,-58":"building_025g1","9,-47":"building_025g2","0,-59":"building_025g3","24,-46":"building_025g4","46,-47":"building_025h1","33,-23":"building_025h2","25,-43":"building_025h3","54,-27":"building_025h4","-14,-20":"building_025i1","-24,-13":"building_025i2","-27,-27":"building_025i3","-11,-6":"building_025i4","10,3":"building_025j1","-11,18":"building_025j2","-11,-3":"building_025j3","10,24":"building_025j4"};
+const sandTableDorms={"151,-386":"building_010","113,-355":"building_012","172,-356":"building_013","208,-333":"building_014","111,-324":"building_015","203,-300":"building_016","127,-292":"building_019","283,-167":"building_028","372,-164":"building_029","289,-140":"building_030","372,-137":"building_031","199,-138":"building_033","379,-107":"building_034","236,-106":"building_035","291,-108":"building_036","215,-33":"building_039","280,-27":"building_040","209,-1":"building_041","264,5":"building_044","192,33":"building_045","272,36":"building_046","76,70":"building_047","162,82":"building_049","88,106":"building_051","160,109":"building_052","90,130":"building_055","167,141":"building_056","93,164":"building_058","164,176":"building_059","96,197":"building_062"};
 const DATA=__DATA__;
 const BCOL=__BCOL__; // R1规划图逐像素实测楼体颜色（data/building_colors.json）
 const DETAILS=__DETAILS__;
@@ -1261,9 +1349,21 @@ return;}
 const q0=proj(t.x,0.4,t.z),q1=proj(t.x,t.h*.55,t.z),qc=proj(t.x,t.h*.78,t.z);
 ctx.strokeStyle='#6b4f3a';ctx.lineWidth=Math.max(1,t.r*sc*.35);
 ctx.beginPath();ctx.moveTo(q0[0],q0[1]);ctx.lineTo(q1[0],q1[1]);ctx.stroke();
-ctx.beginPath();ctx.arc(qc[0],qc[1],Math.max(1.5,t.r*sc*.85),0,7);
-const hs=Math.floor(Math.abs(t.x*7+t.z*3));ctx.fillStyle=(hs%8===7)?'#d9a441':TGREEN[hs%4];ctx.fill();
-ctx.strokeStyle='rgba(40,62,34,.35)';ctx.lineWidth=.5;ctx.stroke();}
+const hs=Math.floor(Math.abs(t.x*7+t.z*3));
+const gold=hs%13===12, radius=Math.max(1.25,t.r*sc*.88);
+const crown=(x,y,r,ry,fill)=>{
+    ctx.beginPath();ctx.ellipse(x,y,r,ry,0,0,Math.PI*2);
+    ctx.fillStyle=fill;ctx.fill();
+};
+crown(qc[0],qc[1],radius,radius*.81,gold?'#84642f':'#344d34');
+if(radius>=1.6){
+    crown(qc[0]-radius*.20,qc[1]-radius*.19,radius*.72,radius*.65,
+          gold?'#ae8140':TGREEN[hs%4]);
+}
+if(radius>=3){
+    crown(qc[0]+radius*.33,qc[1]+radius*.11,radius*.44,radius*.46,
+          gold?'#917039':'#456044');
+}}
 function box3(x0,y0,z0,x1,y1,z1,col){if(walkMode){
 wpoly([[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],col);
 wpoly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]],col);
@@ -1274,6 +1374,121 @@ wpoly([[x0,y0,z1],[x0,y0,z0],[x0,y1,z0],[x0,y1,z1]],col);return;}
 const P=[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]];
 const F=[[0,1,2,3],[7,6,5,4],[4,5,1,0],[6,7,3,2],[5,6,2,1],[4,0,3,7]];
 F.forEach(f=>poly3(f.map(i=>P[i]),col));}
+function drawCentralGarden(){
+    // Trace the circular plaza and its visible connections in the official plan.
+    const project=([x,y])=>proj((x/639*1800-900)/1.81,.045,(y/851*2395-1197.5)/1.81);
+    const trace=(points,closed=false)=>{
+        ctx.beginPath();
+        points.forEach((p,i)=>{
+            const [x,y]=project(p);
+            if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+        });
+        if(closed)ctx.closePath();
+    };
+    const ring=(rx,ry)=>Array.from({length:64},(_,i)=>{
+        const angle=2*Math.PI*i/64;
+        return [262+rx*Math.cos(angle),356+ry*Math.sin(angle)];
+    });
+    const walks=[
+        [[159,335],[185,338],[212,348],[225,351]],
+        [[258,128],[260,188],[261,252],[261,303],[257,317]],
+        [[276,391],[286,414],[296,446],[308,474]],
+        [[228,380],[212,398],[201,423]],
+        [[294,331],[313,315],[330,300]]
+    ];
+    ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+    ctx.strokeStyle='#cab88f';ctx.lineWidth=Math.max(1.4,sc*5.5);
+    for(const path of walks){trace(path);ctx.stroke();}
+    trace(ring(45,43),true);ctx.stroke();
+    trace(ring(24,23),true);ctx.fillStyle='#cab48c';ctx.fill();
+    trace(ring(9,8),true);ctx.fillStyle='#597851';ctx.fill();
+    ctx.restore();
+}
+function drawPlanRoads(){
+    // Centerlines traced from the 639 × 851 official plan, in its ground-texture alignment.
+    const roads=[
+        {width:21,divided:true,points:[[116,0],[124,70],[123,131],[119,207],[110,282],[95,348],[76,415],[50,486],[20,556],[0,599]]},
+        {width:18,divided:true,points:[[23,575],[82,605],[153,650],[229,701],[305,749],[381,799],[457,847]]},
+        {width:8,divided:false,points:[[429,131],[445,155],[474,184],[499,213],[520,246],[536,287],[544,332],[544,376],[537,424],[519,471],[489,511],[452,545],[409,569],[363,585],[315,593],[264,588],[216,574],[173,555],[129,534],[85,516]]}
+    ];
+    const project=([x,y])=>proj((x/639*1800-900)/1.81,.035,(y/851*2395-1197.5)/1.81);
+    ctx.save();
+    ctx.lineJoin='round';
+    ctx.lineCap='butt';
+    for(const road of roads){
+        ctx.beginPath();
+        road.points.forEach((p,i)=>{
+            const [x,y]=project(p);
+            if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+        });
+        const width=Math.max(2,road.width*sc*.83);
+        ctx.strokeStyle='#a59f8f';ctx.lineWidth=width+Math.max(1,2*sc);ctx.stroke();
+        ctx.strokeStyle=road.divided?'#515653':'#797a70';ctx.lineWidth=width;ctx.stroke();
+        if(road.divided){
+            ctx.strokeStyle='#778369';ctx.lineWidth=Math.max(1,width*.16);ctx.stroke();
+        }
+    }
+    ctx.restore();
+}
+function drawWestEntrance(){
+    // Align the preview with the existing west gate anchor (-400, 0).
+    const surface=(x0,z0,x1,z1,y,color)=>poly3(
+        [[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],color);
+    surface(-442,-12,-366,12,.025,'#b5b2a5');
+    surface(-442,-8.5,-366,8.5,.055,'#535754');
+    for(let x=-438;x<-366;x+=8){
+        if(x<-416||x>-394)surface(x,-.23,x+3.8,.23,.077,'#d8cfaa');
+    }
+    for(let z=-6.6;z<7;z+=2.2){
+        surface(-411,z,-408,z+.85,.082,'#e5e2d7');
+    }
+    for(const z of [-9.5,9.5]){
+        box3(-402.3,.05,z-1.8,-397.7,.65,z+1.8,'#9b9c94');
+        box3(-401.5,.65,z-1.25,-398.5,8.5,z+1.25,'#d9d8ce');
+    }
+    box3(-401.8,8.2,-11,-398.2,9.7,11,'#cccfc8');
+}
+function drawShorelines(){
+    const points=DATA.filter(r=>r.c==='water'&&r.p.length>=3);
+    ctx.save();
+    ctx.lineJoin='round';
+    for(const {p} of points){
+        ctx.beginPath();
+        p.forEach(([x,z],i)=>{
+            const q=proj(x,.14,z);
+            if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);
+        });
+        ctx.closePath();
+        ctx.strokeStyle='#536549';
+        ctx.lineWidth=Math.max(1.25,Math.min(9,sc*7));
+        ctx.stroke();
+        ctx.strokeStyle='#a09879';
+        ctx.lineWidth=Math.max(.75,Math.min(4,sc*2.6));
+        ctx.stroke();
+        ctx.fillStyle='#579eaf';
+        ctx.fill();
+    }
+    ctx.restore();
+}
+function drawSouthCourts(){
+    // Outline from the official plan, west of the south running track.
+    const origin=[289,643], side=[43,0], depth=[-1,88];
+    const point=(u,v)=>[( (origin[0]+side[0]*u+depth[0]*v)/639*1800-900)/1.81,
+                        .09,((origin[1]+side[1]*u+depth[1]*v)/851*2395-1197.5)/1.81];
+    const quad=(u,v,w,d,c)=>poly3([point(u,v),point(u+w,v),point(u+w,v+d),point(u,v+d)],c,c);
+    quad(0,0,1,1,'#a56861');
+    for(let col=0;col<3;col++){
+        for(let row=0;row<3;row++){
+            const u=.035+col*.32,v=.028+row*.255,w=.29,d=.232;
+            quad(u,v,w,d,'#e1dcbe');
+            quad(u+.009,v+.006,w-.018,d-.012,'#597f66');
+            quad(u,v+d*.49,w,.006,'#e1dcbe');
+            quad(u+w*.31,v+.008,w*.38,d*.155,'#9e655e');
+            quad(u+w*.31,v+d*.837,w*.38,d*.155,'#9e655e');
+        }
+        quad(.035+col*.32,.810,.29,.16,'#b9a084');
+    }
+}
 function drawFields(){if(!document.getElementById('ground').checked)return;
 function trackPts(cx,cz,ax,bs){const P=[],n=7;
 for(let k=0;k<=n;k++)P.push([cx+ax,cz-bs+2*bs*k/n]);
@@ -1284,32 +1499,82 @@ return P;}
 const F=[[274,-478.5,65,183,47,147],[69,427,83.5,204,65.5,168]];
 F.forEach(f=>{const cx=f[0],cz=f[1],ax=f[2],bz=f[3],axi=f[4],bzi=f[5];
 const o=trackPts(cx,cz,ax,(bz-2*ax)/2),ii=trackPts(cx,cz,axi,(bzi-2*axi)/2);
-poly3(o.map(q=>proj(q[0],.4,q[1])),'#c96a5c');poly3(ii.map(q=>proj(q[0],.45,q[1])),'#5f9e46');});
+const paint=(pts,y,c)=>poly3(pts.map(([x,z])=>[x,y,z]),c);
+paint(o,.4,'#b96561');paint(ii,.45,'#4e7950');
+const w=axi*.53,d=bzi*.29,t=.5,white='#eae5d2',red='#ab6662';
+const rect=(x0,z0,x1,z1,color)=>paint([[cx+x0,cz+z0],[cx+x1,cz+z0],
+    [cx+x1,cz+z1],[cx+x0,cz+z1]],.47,color);
+const box=(x0,z0,x1,z1)=>{
+    rect(x0,z0,x1,z0+t,white);rect(x0,z1-t,x1,z1,white);
+    rect(x0,z0,x0+t,z1,white);rect(x1-t,z0,x1,z1,white);
+};
+for(const [lo,hi] of [[-d,-d*.71],[d*.71,d]]){
+    rect(-w*.56,lo,w*.56,hi,red);box(-w*.56,lo,w*.56,hi);
+}
+const circle=r=>Array.from({length:40},(_,i)=>{
+    const angle=2*Math.PI*i/40;
+    return [cx+r*Math.cos(angle),cz+r*Math.sin(angle)];
+});
+paint(circle(w*.3),.47,white);paint(circle(w*.3-t),.48,red);
+box(-w,-d,w,d);rect(-w,-t/2,w,t/2,white);
+});
 const ST=[[207,-478,70,4,3,1.2]];
 ST.forEach(f=>{const xe=f[0],cz=f[1],L=f[2],T=f[3],W=f[4],BH=f[5];
 for(let i=0;i<T;i++){const x1=xe-W*i,x0=x1-W,h=BH*(i+1);
 const a=[x0,h,cz-L/2],b=[x1,h,cz-L/2],c=[x1,h,cz+L/2],d=[x0,h,cz+L/2];
-poly3([proj(a[0],a[1],a[2]),proj(b[0],b[1],b[2]),proj(c[0],c[1],c[2]),proj(d[0],d[1],d[2])],i%2?'#cfc9bb':'#d9dde0');
-poly3([proj(x1,0,cz-L/2),proj(x1,0,cz+L/2),proj(x1,h,cz+L/2),proj(x1,h,cz-L/2)],i%2?'#b5bcc4':'#c4cad2');}});}
+poly3([[a[0],a[1],a[2]],[b[0],b[1],b[2]],[c[0],c[1],c[2]],[d[0],d[1],d[2]]],i%2?'#cfc9bb':'#d9dde0');
+poly3([[x1,0,cz-L/2],[x1,0,cz+L/2],[x1,h,cz+L/2],[x1,h,cz-L/2]],i%2?'#b5bcc4':'#c4cad2');}});}
 function viewDepth(x,z){return (Math.cos(ang)+Math.sin(ang))*x+(Math.cos(ang)-Math.sin(ang))*z;}
 function draw3D(){sc=baseScale()*zoom;
 if(walkMode){drawWalk();return;}
-fillBg();drawBase();if(document.getElementById('ground').checked)drawGround();drawFields();
+fillBg();drawBase();if(document.getElementById('ground').checked){drawGround();drawPlanRoads();drawCentralGarden();drawShorelines();drawWestEntrance();drawSouthCourts();}drawFields();
 const order=DATA.map(r=>({s:r.p.reduce((q,p)=>q+viewDepth(p[0],p[1]),0)/r.p.length,f:()=>drawRec(r)}))
 .concat(TREES.map(t=>({s:viewDepth(t.x,t.z),f:()=>drawTree(t)}))).sort((a,b)=>a.s-b.s);
 order.forEach(o=>o.f());
 function drawRec(r){const p=r.p;if(p.length<3)return;
 if(r.c!=='building'){return;}
 const a=area(p),cx=p.reduce((s,q)=>s+q[0],0)/p.length,cz=p.reduce((s,q)=>s+q[1],0)/p.length;let h=height(a);
-const rb=(cx>100&&a>=800)?'#566b7d':((a<700&&(((cx*13+cz*7)%3)+3)%3===0)?'#c27b35':BASE.roof);
+const sandTableDorm=!walkMode&&Boolean(sandTableDorms[Math.round(cx)+','+Math.round(cz)]);
+const sandTableTeaching=!walkMode&&Boolean(teachingFootprints[Math.round(cx)+','+Math.round(cz)]);
+const rb=sandTableTeaching?'#575b5d':sandTableDorm?'#52616a':(cx>100&&a>=800)?'#566b7d':((a<700&&(((cx*13+cz*7)%3)+3)%3===0)?'#c27b35':BASE.roof);
 const fk=Math.round(cx)+','+Math.round(cz);if(FLORTAB[fk])h=FLORTAB[fk]*3.2+1.2;
 if(!walkMode)poly3(p.map(q=>[q[0]+14,.02,q[1]+10]),'rgba(52,64,58,.12)');
 let dA=null,dB=null,dBest=0;
 for(let i=0;i<p.length;i++){const u=p[i],v=p[(i+1)%p.length];
 const L=Math.hypot(v[0]-u[0],v[1]-u[1]);if(L>dBest){dBest=L;dA=u;dB=v;}
 const lit=.72+.28*Math.abs(Math.cos(Math.atan2(v[1]-u[1],v[0]-u[0])+ang));
-const wc=BCOL[fk]||(h>=25?'#9fb2c4':BASE.building);
-poly3([[u[0],0,u[1]],[v[0],0,v[1]],[v[0],h,v[1]],[u[0],h,u[1]]],sh(wc,lit));}
+const wc=sandTableTeaching?'#efeee7':sandTableDorm?'#e5d6bd':BCOL[fk]||(h>=25?'#9fb2c4':BASE.building);
+poly3([[u[0],0,u[1]],[v[0],0,v[1]],[v[0],h,v[1]],[u[0],h,u[1]]],sh(wc,lit));
+if(sandTableTeaching && L>=7 && L*sc>=9){
+    const levels=Math.max(3,Math.round((h-1.2)/3.2));
+    const bays=Math.max(2,Math.round(L/5.1));
+    const at=(t,y)=>[u[0]+(v[0]-u[0])*t,y,u[1]+(v[1]-u[1])*t];
+    const panel=(l,r,y0,y1,c)=>poly3([at(l,y0),at(r,y0),at(r,y1),at(l,y1)],sh(c,lit));
+    for(let floor=0;floor<levels;floor++){
+        const y=(floor+.20)*h/levels, band=.46*h/levels;
+        for(let bay=0;bay<bays;bay++){
+            panel((bay+.07)/bays,(bay+.93)/bays,y,y+band,'#4d5960');
+        }
+        panel(.02,.98,y+band,y+band+.22,'#c7c9c4');
+    }
+}
+if(sandTableDorm && L>=14 && L*sc>=18){
+    const bays=Math.max(3,Math.round(L/4.2));
+    const level=h/6;
+    const point=(t,y)=>[u[0]+(v[0]-u[0])*t,y,u[1]+(v[1]-u[1])*t];
+    const panel=(l,r,y0,y1,color)=>poly3(
+        [point(l,y0),point(r,y0),point(r,y1),point(l,y1)],sh(color,lit));
+    for(let floor=0;floor<6;floor++){
+        const y=floor*level;
+        panel(.025,.975,y+level*.23,y+level*.72,'#b8ab97');
+        for(let bay=0;bay<bays;bay++){
+            const l=(bay+.20)/bays,r=(bay+.80)/bays;
+            panel(l,r,y+level*.29,y+level*.67,'#44515a');
+        }
+        panel(.015,.985,y+level*.75,y+level*.82,'#f1e7d5');
+    }
+}}
+
 if(walkMode){
 const ux=(dB[0]-dA[0])/dBest,uz=(dB[1]-dA[1])/dBest;
 let ox=uz,oz=-ux;const mx=(dA[0]+dB[0])/2,mz=(dA[1]+dB[1])/2;
@@ -1391,11 +1656,12 @@ function drawWalk(){
     if(document.getElementById('ground').checked&&GIMG.complete&&GIMG.naturalWidth)drawGroundWalk();
     else wpoly([[-520,0,-665],[520,0,-665],[520,0,665],[-520,0,665]],'#7fa85a');
     if(document.getElementById('ground').checked){DATA.filter(r=>r.c==='water').forEach(r=>wpoly(r.p.map(q=>[q[0],0.14,q[1]]),'#6fa8cf'));}
+    if(document.getElementById('ground').checked)drawWestEntrance();
     DETAILS.forEach(d=>drawDetail(d));
     DATA.filter(r=>r.c==='building').forEach(r=>drawRec(r));
+    if(document.getElementById('tree').checked)TREES.forEach(drawTree);
     walkFaces.sort((a,b)=>b.d-a.d);
     walkFaces.forEach(f=>{ctx.beginPath();f.P.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=f.col;ctx.fill();if(f.st){ctx.strokeStyle=f.st;ctx.lineWidth=.5;ctx.stroke();}});
-    if(document.getElementById('tree').checked){TREES.map(t=>({t:t,d:camD(t.x,t.z)})).filter(x=>x.d>.8&&x.d<420).sort((a,b)=>b.d-a.d).forEach(x=>drawTree(x.t));}
     ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(10,cv.height-66,340,54);
     ctx.fillStyle='#1f2328';ctx.font='12px "Microsoft YaHei",sans-serif';ctx.textAlign='left';
     ctx.fillText('W/S 前后　A/D 平移　空格/C 升降　拖动转向(上下=抬头低头)',18,cv.height-48);
@@ -1520,7 +1786,8 @@ cv.addEventListener('pointerup',e=>{
 });
 function draw(){if(view===2)draw2D();else draw3D();floorPicker.disabled=!dormPicker.value||view===2||walkMode;markDorm();}
 function resetView(){ang=-.62;zoom=1;panX=0;panY=140;draw();}
-function setView(v){view=v;document.getElementById('ctl3d').style.display=(v===3||v===4)?'block':'none';
+function setView(v){view=v;document.getElementById('ctl3d').style.display=(v===3||v===4||v===5)?'block':'none';
+if(v===5){ang=.70;zoom=1;panX=0;panY=115;}
 if(v===4){ang=-.72;zoom=1.85;panX=-60;panY=180;} // R2效果图式近景斜俯视
 draw();}
 cv.addEventListener('mousedown',e=>{const[mousemx,mousemy]=mouseXY(e),mx=mousemx,my=mousemy;
@@ -1548,7 +1815,7 @@ window.addEventListener('keydown',e=>{if(!walkMode)return;const k=e.key.toLowerC
 if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
 if(k==='escape'){if(mapZoom){mapZoom=false;draw();}else toggleWalk();}});
 window.addEventListener('keyup',e=>{walkKeys[e.key.toLowerCase()]=false;});
-draw();</script></body></html>'''
+setView(3);</script></body></html>'''
     all_pts = [q for p in polys for q in p["points"]]
     span = max(max(q[0] for q in all_pts) - min(q[0] for q in all_pts),
                max(q[1] for q in all_pts) - min(q[1] for q in all_pts), 1.0)
@@ -1569,7 +1836,7 @@ def main():
     d = json.load(open(OUTLINES, encoding="utf-8"))
     polys = d["polygons"]
     textures = make_textures()  # 仍生成 docs/materials 纹理源文件作参考
-    ground = load_ground()
+    ground = load_ground(polys)
     details = compute_details(polys)
     labels = compute_labels(polys)
     parts = build_parts(polys, details)
