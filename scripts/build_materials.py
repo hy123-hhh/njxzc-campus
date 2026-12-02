@@ -37,6 +37,27 @@ FLAT = {
 PLAN_W, PLAN_H, PX_PER_M = 1800, 2395, 1.81
 
 
+def facade_tile(teaching):
+    """One storey and one repeated window bay, informed by the campus sandtable."""
+    size = 256
+    plaster = (224, 225, 219) if teaching else (194, 210, 227)
+    frame = (172, 178, 178) if teaching else (149, 160, 172)
+    glass = (105, 82, 68) if teaching else (103, 88, 78)
+    tile = np.full((size, size, 3), plaster, np.uint8)
+    left, right = (16, 239) if teaching else (38, 217)
+    top, bottom = (57, 174) if teaching else (46, 185)
+    cv2.rectangle(tile, (left, top), (right, bottom), frame, -1)
+    cv2.rectangle(tile, (left+7, top+7), (right-7, bottom-7), glass, -1)
+    cv2.rectangle(tile, (left+9, top+9), (right-9, top+27),
+                  tuple(channel+24 for channel in glass), -1)
+    mullions = (92, 166) if teaching else (128,)
+    for x in mullions:
+        cv2.line(tile, (x, top+7), (x, bottom-7), frame, 4)
+    cv2.rectangle(tile, (left-5, bottom+3), (right+5, bottom+10), frame, -1)
+    cv2.line(tile, (0, 213), (size-1, 213), frame, 3)
+    return tile
+
+
 def make_textures():
     os.makedirs(MATDIR, exist_ok=True)
     rng = np.random.default_rng(20261111)
@@ -90,6 +111,8 @@ def make_textures():
         for x in range(off, S, 28):
             cv2.line(wall, (x, y), (x, y + bh), (172, 176, 174), 1)
     out["wall"] = wall
+    out["dorm_wall"] = facade_tile(teaching=False)
+    out["teaching_wall"] = facade_tile(teaching=True)
 
     glass = np.full((S, S, 3), (206, 179, 143), np.uint8)
     for x in range(0, S, 20):
@@ -565,7 +588,13 @@ def build_parts(polys, details=None):
         for i in range(len(pts)):
             a, b = pts[i], pts[(i + 1) % len(pts)]
             length = max(math.dist(a, b), 1.0)
-            uv = [(0, 0), (length / 6, 0), (length / 6, h / 3.2), (0, h / 3.2)]
+            if dorm or teaching:
+                bay_width = 4.4 if dorm else 5.1
+                across = max(1, round(length / bay_width))
+                storeys = max(1, round((h - 1.2) / 3.2))
+            else:
+                across, storeys = length / 6, h / 3.2
+            uv = [(0, 0), (across, 0), (across, storeys), (0, storeys)]
             body.quad([(a[0], 0, a[1]), (b[0], 0, b[1]),
                        (b[0], h, b[1]), (a[0], h, a[1])],
                       (a[1] - b[1], 0, b[0] - a[0]), uv)
@@ -983,7 +1012,8 @@ def build_glb(parts, ground, textures=None):
         tex_objs.append({"sampler": 0, "source": len(imgs) - 1})
     tex_index_by_name = {}
     if textures:
-        for tname in ("wall", "roof", "roof_blue", "roof_warm", "tower_wall"):
+        for tname in ("wall", "roof", "roof_blue", "roof_warm", "tower_wall",
+                      "dorm_wall", "teaching_wall"):
             if textures.get(tname):
                 imgs.append({"bufferView": add_view(textures[tname]),
                              "mimeType": "image/png", "name": tname})
@@ -1010,12 +1040,11 @@ def build_glb(parts, ground, textures=None):
                          "pbrMetallicRoughness": {"baseColorFactor": [38/255, 43/255, 48/255, 1.0],
                                                   "metallicFactor": 0.0, "roughnessFactor": 0.85}})
         elif key in ("building", "dorm_wall", "teaching_wall") and wall_tex_index is not None:
-            tint = {"dorm_wall": [1, .88, .72, 1],
-                    "teaching_wall": [.96, .97, .93, 1]}.get(key, [1, 1, 1, 1])
+            texture_index = tex_index_by_name.get(key, wall_tex_index)
             mats.append({"name": key, "doubleSided": True,
-                         "pbrMetallicRoughness": {"baseColorTexture": {"index": wall_tex_index},
-                                                  "baseColorFactor": tint,
-                                                  "metallicFactor": 0.0, "roughnessFactor": 0.95}})
+                         "pbrMetallicRoughness": {"baseColorTexture": {"index": texture_index},
+                                                  "baseColorFactor": [1, 1, 1, 1],
+                                                  "metallicFactor": 0.0, "roughnessFactor": 0.91}})
         elif key == "building" and tex_index_by_name.get("tower_wall") is not None and False:
             pass  # 占位（building 材质保持在下方分支）
         elif key == "tower_wall" and tex_index_by_name.get("tower_wall") is not None:
