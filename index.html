@@ -20,6 +20,42 @@
   .pane .cap{font-size:12.5px;color:#57606a;margin-top:8px}
   #viewer{height:clamp(360px, 66vh, 780px);background:#f6f8fa;border:1px solid #eaeef2;display:flex;align-items:center;justify-content:center;text-align:center;color:#57606a;font-size:13px}
   #viewer canvas{display:block}
+  .campus-scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,300px);gap:12px}
+  .campus-scene #viewer{min-width:0;background:#10213b;border-radius:12px;overflow:hidden}
+  #campus-inspector{background:#101d33;color:#e8efff;border-radius:12px;padding:16px;max-height:clamp(360px,66vh,780px);overflow:auto}
+  #campus-inspector h4,#campus-inspector h5{margin:10px 0}
+  #campus-inspector p{margin:8px 0;font-size:13px}
+  #campus-inspector button,#campus-inspector label{font:inherit}
+  #campus-inspector label{display:block;margin:10px 0;font-size:13px}
+  #campus-inspector input[type=file]{max-width:100%}
+  #campus-events{padding-left:20px;font-size:13px}
+  #campus-events li{margin:10px 0}
+  #campus-history{font-size:13px;display:grid;gap:5px}
+  #campus-history progress{width:75px;accent-color:#829aff}
+  .campus-scene{grid-template-columns:210px minmax(0,1fr) 280px;gap:8px;padding:8px;
+    background:#071428;border:1px solid #244d76;border-radius:14px}
+  #campus-overview{background:#10223c;color:#e8efff;padding:14px;border-radius:9px;min-width:0}
+  #campus-overview h4{margin:4px 0 12px}
+  #campus-filters{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #campus-overview button,#campus-events button,.campus-marker{border:1px solid #45648a;
+    background:#152e50;color:#f1f6ff;border-radius:6px;padding:6px;cursor:pointer;text-align:left}
+  #campus-filters button[aria-pressed=true]{background:#327ace;color:white}
+  #campus-queue,#campus-feed{display:grid;gap:6px;max-height:240px;overflow:auto}
+  #campus-queue button,#campus-feed button{width:100%}
+  #campus-overview label{display:block;font-size:13px;margin:10px 0}
+  #campus-overview select,#campus-overview input{max-width:100%}
+  #viewer{position:relative}
+  #campus-markers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .campus-marker{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;
+    padding:3px 7px;font-weight:bold;box-shadow:0 0 9px #071428}
+  .campus-marker[data-level=red]{background:#a12b48}
+  .campus-marker[data-level=orange]{background:#8b4b1c}
+  .campus-marker[data-level=yellow]{background:#645414}
+  .campus-marker[aria-current=true]{outline:2px solid #c0d5ff}
+  #campus-events{max-height:245px;overflow:auto}
+  @media(max-width:980px){.campus-scene{grid-template-columns:175px minmax(0,1fr) 235px}}
+  @media(max-width:760px){.campus-scene{grid-template-columns:1fr}.campus-scene #viewer{grid-row:1}}
+
   .gallery{display:flex;gap:16px;flex-wrap:wrap}
   .gallery figure{margin:0;border:1px solid #d8dee4;padding:10px;width:280px}
   .gallery img{width:100%;display:block;border:1px solid #eaeef2}
@@ -30,10 +66,299 @@
   ul{margin:6px 0;padding-left:22px}
   code{background:#f6f8fa;border:1px solid #eaeef2;padding:1px 5px;font-size:12.5px}
   .note{font-size:12.5px;color:#57606a;background:#f6f8fa;border:1px solid #eaeef2;padding:10px 14px;margin:12px 0}
+
+  body.campus-immersive{max-width:none;margin:0;padding:0 16px 24px;background:#07111e;color:#daeaf9}
+  .campus-immersive a{color:#8ed8ff}
+  .campus-immersive .status,.campus-immersive .pane{background:#102036;border-color:#294764}
+  .campus-immersive .cap,.campus-immersive .sub{color:#a8bfd6}
+  .campus-immersive h2{border-color:#294764}
+  .campus-immersive .campus-scene{position:relative;display:block;margin:0 -16px 20px;
+     height:100svh;min-height:530px;padding:0;border:0;border-radius:0;overflow:hidden;background:#071524}
+  .campus-immersive .campus-scene #viewer{position:absolute;inset:0;height:auto;border:0;border-radius:0}
+  .campus-hud-title{position:absolute;inset:0 0 auto;z-index:2;height:74px;text-align:center;
+     padding:10px 16px 0;background:linear-gradient(180deg,#06101c 5%,#0c355ac9 67%,transparent);
+     color:#e1f6ff;pointer-events:none}
+  .campus-hud-title span{display:block;color:#91c4e5;font-size:11px;letter-spacing:.16em}
+  .campus-hud-title h1{margin:3px 0;font-size:clamp(19px,2.7vw,32px);font-weight:750;
+     text-shadow:0 0 17px #40bdff9c;letter-spacing:.13em}
+  .campus-immersive #campus-overview,.campus-immersive #campus-inspector{
+     position:absolute;z-index:3;top:78px;bottom:92px;width:clamp(180px,19vw,285px);
+     max-height:none;overflow:auto;box-sizing:border-box;padding:14px;
+     border:1px solid #3d8ed288;border-radius:6px;
+     background:linear-gradient(156deg,#0f2b48e8,#071a31e6);box-shadow:0 0 20px #091f38a6}
+  .campus-immersive #campus-overview{left:14px}
+  .campus-immersive #campus-inspector{right:14px}
+  .campus-immersive #campus-overview h4,.campus-immersive #campus-inspector h4,
+  .campus-immersive #campus-inspector h5{padding:7px 8px;border-left:2px solid #55ceff;
+     background:linear-gradient(90deg,#1d527d,#0c2841);color:#e7f7ff}
+  .campus-immersive select,.campus-immersive input::file-selector-button{
+     color:#e3f6ff;background:#102c49;border:1px solid #4177a0;border-radius:4px;padding:4px}
+  .campus-hud-tools{position:absolute;z-index:4;bottom:12px;left:50%;transform:translateX(-50%);
+     display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;width:max-content;
+     max-width:calc(100% - 20px);box-sizing:border-box;padding:7px 10px;border:1px solid #4b9ccc;
+     border-radius:10px;background:#0b2138e8;color:#d9efff}
+  .campus-hud-tools p{margin:0}
+  .campus-hud-tools #building-status{flex-basis:100%;text-align:center;font-size:11px;color:#a5c3da}
+  .campus-hud-tools button,.campus-hud-tools a{border:1px solid #3a7199;border-radius:6px;
+     color:#e1f6ff;background:#163652;padding:5px 9px;cursor:pointer;font-size:12px}
+  .campus-immersive .campus-marker{border-radius:50% 50% 50% 3px;min-width:25px;min-height:25px;
+     text-align:center;box-shadow:0 0 0 3px #61bcff40,0 0 15px #6baaff80;border-color:#b9deff}
+  .campus-scene.is-clean #campus-overview,.campus-scene.is-clean #campus-inspector{display:none}
+  @media(max-width:720px){
+     .campus-immersive .campus-scene{min-height:790px}
+     .campus-immersive #campus-overview,.campus-immersive #campus-inspector{
+        top:auto;bottom:94px;width:calc(50% - 12px);height:225px;padding:8px}
+     .campus-immersive #campus-overview{left:8px}
+     .campus-immersive #campus-inspector{right:8px}
+  }
+
+
+  .campus-marker{--signal:#83b9ff;isolation:isolate}
+  .campus-marker[data-level=red]{--signal:#ff729a}
+  .campus-marker[data-level=orange]{--signal:#ffad62}
+  .campus-marker[data-level=yellow]{--signal:#ffdb68}
+  .campus-marker::before,.campus-marker::after{content:"";position:absolute;pointer-events:none;z-index:-1}
+  .campus-marker::before{width:4px;height:43px;left:calc(50% - 2px);top:100%;
+    background:linear-gradient(var(--signal),transparent);box-shadow:0 0 10px var(--signal);
+    animation:campus-beacon 2.6s ease-in-out infinite alternate}
+  .campus-marker::after{inset:-5px;border:1px solid var(--signal);border-radius:50%;
+    animation:campus-pulse 2.6s ease-out infinite}
+  @keyframes campus-beacon{from{opacity:.35}to{opacity:.86}}
+  @keyframes campus-pulse{from{transform:scale(.8);opacity:.9}to{transform:scale(1.9);opacity:0}}
+  #campus-risk-visual{display:flex;height:7px;border-radius:8px;overflow:hidden;margin:12px 0;background:#243954}
+  #campus-risk-visual i{min-width:0;transition:width .35s}
+  #campus-trend-line{width:100%;height:78px;display:block;background:#0d2036;border-radius:5px}
+  #campus-trend-line[hidden]{display:none}
+  @media(prefers-reduced-motion:reduce){.campus-marker::before,.campus-marker::after{animation:none}.campus-marker::after{display:none}}
+
+  .campus-hud-title{height:67px;background:linear-gradient(180deg,#06101ce8,#0c355a65 70%,transparent)}
+  .campus-hud-title h1{letter-spacing:.09em}
+  .campus-immersive #campus-overview,.campus-immersive #campus-inspector{
+    top:82px;bottom:auto;max-height:calc(100% - 188px);width:clamp(186px,18vw,258px);
+    padding:12px;border:1px solid #75b3e75c;border-radius:12px;
+    background:linear-gradient(145deg,#122c47d9,#071725bc);
+    backdrop-filter:blur(10px);box-shadow:0 12px 30px #030c1a4f;
+    scrollbar-width:thin;scrollbar-color:#456986 transparent
+  }
+  .campus-immersive #campus-overview{left:clamp(12px,1.45vw,24px)}
+  .campus-immersive #campus-inspector{right:clamp(12px,1.45vw,24px)}
+  .campus-immersive #campus-overview h4,.campus-immersive #campus-inspector h4,
+  .campus-immersive #campus-inspector h5{background:transparent;border-left:0;
+    border-bottom:1px solid #6c9abd48;padding:5px 0 8px;margin:5px 0 9px}
+  #campus-overview button,#campus-events button{background:#1c426a6e;border-color:#739fc547}
+  #campus-overview button:hover,#campus-overview button:focus-visible{background:#286092b8}
+  #campus-filters button[aria-pressed=true]{background:#387ab9c9;border-color:#93ccff}
+  #campus-queue,#campus-feed{max-height:145px;margin-bottom:10px}
+  #campus-source{color:#b3cfe5}
+  .campus-data-options{border-top:1px solid #6c9abd48;margin-top:13px;padding-top:9px;font-size:12px}
+  .campus-data-options summary{cursor:pointer;color:#bde0ff}
+  .campus-hud-tools{bottom:18px;padding:8px 12px;gap:6px;border-color:#70b5e06b;
+    background:#0b2138bb;backdrop-filter:blur(12px);width:fit-content;min-width:0}
+  .campus-hud-tools #building-status{max-width:100%;line-height:1.3}
+  .campus-hud-tools button,.campus-hud-tools a{background:#16365299;border-color:#6298be66}
+  @media(max-width:720px){
+    .campus-immersive .campus-scene{min-height:740px}
+    .campus-immersive #campus-overview,.campus-immersive #campus-inspector{
+      top:auto;bottom:135px;width:calc(50% - 14px);height:206px;max-height:none;padding:8px}
+    .campus-immersive #campus-overview{left:8px}
+    .campus-immersive #campus-inspector{right:8px}
+    .campus-hud-tools{bottom:10px;width:calc(100% - 20px)}
+  }
+
+  .cockpit-frame{position:absolute;z-index:2;inset:10px;pointer-events:none}
+  .cockpit-frame i{position:absolute;width:38px;height:25px;border:solid #76d9ff;
+    filter:drop-shadow(0 0 6px #45bfff);opacity:.72}
+  .cockpit-frame i:nth-child(1){top:0;left:0;border-width:2px 0 0 2px}
+  .cockpit-frame i:nth-child(2){top:0;right:0;border-width:2px 2px 0 0}
+  .cockpit-frame i:nth-child(3){bottom:0;left:0;border-width:0 0 2px 2px}
+  .cockpit-frame i:nth-child(4){bottom:0;right:0;border-width:0 2px 2px 0}
+  .campus-hud-title::after{content:"";display:block;max-width:600px;height:2px;margin:4px auto 0;
+    background:linear-gradient(90deg,transparent,#4faee987,#a3e8ff,#4faee987,transparent);
+    box-shadow:0 0 14px #53baff70}
+  .campus-hud-title h1{color:#edf9ff;text-shadow:0 0 18px #319eea}
+  .cockpit-compass{position:absolute;z-index:3;pointer-events:none;right:24px;bottom:24px;
+    display:grid;justify-items:center;gap:3px;color:#bfe7ff;font-size:10px;
+    font-variant-numeric:tabular-nums}
+  .cockpit-dial{width:37px;height:37px;display:grid;place-items:center;border-radius:50%;
+    border:1px solid #77bfe3a8;background:radial-gradient(#0d324add,#081a28bc);
+    box-shadow:0 0 15px #43bdff42}
+  .cockpit-dial i{width:12px;height:23px;clip-path:polygon(50% 0,100% 85%,50% 65%,0 85%);
+    background:linear-gradient(#a8ebff,#3ba8e6);transform-origin:50% 50%}
+  .cockpit-compass strong{font-size:12px}
+  .campus-hud-tools{box-shadow:0 9px 30px #020d1c9e, inset 0 1px #8bdcff36}
+  .campus-hud-tools button:hover,.campus-hud-tools a:hover{border-color:#8fdcff;background:#205980}
+  .campus-hud-tools button[aria-pressed=true]{box-shadow:inset 0 -2px #62cbfc}
+  @media(max-width:920px){.cockpit-compass{right:18px;bottom:124px}}
+  @media(max-width:720px){.cockpit-compass{right:16px;bottom:350px}}
+
+  .cockpit-frame{inset:8px;z-index:4;overflow:hidden;pointer-events:none}
+  .cockpit-frame::before{content:"";position:absolute;inset:2px;pointer-events:none;
+    background:linear-gradient(90deg,#1677b126,transparent 8% 92%,#1677b126),
+      linear-gradient(0deg,#07609b3d,transparent 11% 94%,#11689b38);
+    clip-path:polygon(0 28px,28px 0,calc(100% - 28px) 0,100% 28px,
+      100% calc(100% - 28px),calc(100% - 28px) 100%,28px 100%,0 calc(100% - 28px))}
+  .rim-top,.rim-bottom,.rim-side,.rim-notches{position:absolute;pointer-events:none}
+  .rim-top{inset:0 0 auto;height:56px;background:linear-gradient(90deg,#247cbd 0%,#389cd3 20%,#78e1ff 50%,#389cd3 80%,#247cbd);
+    clip-path:polygon(0 28px,28px 0,32% 0,35% 24px,65% 24px,68% 0,calc(100% - 28px) 0,100% 28px,
+      100% 31px,calc(100% - 29px) 2px,68.2% 2px,65.1% 27px,34.9% 27px,31.8% 2px,29px 2px,0 31px);
+    opacity:.82}
+  .rim-side{top:30px;bottom:30px;width:3px;background:linear-gradient(180deg,#58ceff 0%,#2772a59e 12%,
+      #16446e6e 40%,#4ca6df89 66%,#12375886 86%,#63d5ff);
+    box-shadow:0 0 12px #37b8ff8a,0 0 3px #81dcff}
+  .rim-left{left:0}.rim-right{right:0}
+  .rim-side::after{content:"";position:absolute;top:12%;height:12%;width:100%;
+    background:linear-gradient(transparent,#b6efff,transparent);animation:rim-sweep 7s ease-in-out infinite}
+  .rim-right::after{animation-delay:-3.5s}
+  @keyframes rim-sweep{0%{transform:translateY(0);opacity:.25}45%{opacity:.85}
+    85%,100%{transform:translateY(510%);opacity:.25}}
+  .rim-bottom{inset:auto 0 0;height:42px;background:linear-gradient(90deg,#2389c1,#52c5f8 18%,
+    #206b9e 38%,#66d5ff 50%,#206b9e 62%,#52c5f8 82%,#2389c1);
+    clip-path:polygon(0 10px,29px 39px,29% 39px,32% 15px,68% 15px,71% 39px,
+      calc(100% - 29px) 39px,100% 10px,100% 13px,calc(100% - 28px) 42px,70.8% 42px,
+      67.9% 18px,32.1% 18px,29.2% 42px,28px 42px,0 13px);
+    opacity:.9}
+  .rim-notches{inset:7px 44px;background:
+    repeating-linear-gradient(120deg,#51c7fa9c 0 3px,transparent 3px 8px) left top/48px 5px no-repeat,
+    repeating-linear-gradient(60deg,#51c7fa9c 0 3px,transparent 3px 8px) right top/48px 5px no-repeat,
+    repeating-linear-gradient(60deg,#51c7fa9c 0 3px,transparent 3px 8px) left bottom/48px 5px no-repeat,
+    repeating-linear-gradient(120deg,#51c7fa9c 0 3px,transparent 3px 8px) right bottom/48px 5px no-repeat}
+  .campus-hud-title{z-index:2;background:linear-gradient(180deg,#041423ee,#0c365b5e 66%,transparent)}
+  .campus-hud-title::after{max-width:480px;opacity:.72}
+  .campus-immersive #campus-overview,.campus-immersive #campus-inspector{
+    box-shadow:inset 0 1px #6fd4ff52,inset 0 -1px #2c659684,0 0 18px #1a78bb29}
+  .campus-hud-tools{border-top-color:#6dcbfdb8;box-shadow:0 0 24px #2393d54f,inset 0 1px #b4e9ff42}
+  @media(prefers-reduced-motion:reduce){.rim-side::after{animation:none;opacity:.5}}
+  @media(max-width:720px){.cockpit-frame{inset:4px}.rim-notches{display:none}}
+
+
+  .campus-immersive .campus-scene{background:#060e1b}
+  .campus-immersive #campus-overview,.campus-immersive #campus-inspector{
+     background:linear-gradient(155deg,#162e49ce 0%,#09172cba 76%);
+     border-color:#79b9eb58;box-shadow:inset 0 1px #b7e6ff36,0 16px 35px #0208148a
+  }
+  #campus-filters button{min-height:35px;font-variant-numeric:tabular-nums}
+  #campus-filters button:nth-child(2){border-left:2px solid #ff6789}
+  #campus-filters button:nth-child(3){border-left:2px solid #ffaf69}
+  #campus-filters button:nth-child(4){border-left:2px solid #ffe169}
+  .rim-top,.rim-bottom{filter:drop-shadow(0 0 5px #39bfff)}
+  .campus-marker{backdrop-filter:blur(4px)}
+
+  #campus-flight-status{display:inline-block;margin-top:10px;padding:4px 10px;border-radius:20px;
+    border:1px solid #4bbedc9c;background:#0b3249c9;color:#bcf7ff;font-size:11px;letter-spacing:.04em}
+  #campus-flight-status[hidden]{display:none}
+  .is-night .rim-side{box-shadow:0 0 14px #32cfff,0 0 4px #b1f4ff}
+  .is-night .rim-top,.is-night .rim-bottom{filter:drop-shadow(0 0 8px #45d1ff);opacity:1}
+  .is-night .campus-hud-title h1{text-shadow:0 0 14px #57d8ff,0 0 30px #2c9dff}
+  .campus-hud-tools #campus-patrol[aria-pressed=true]{background:#145971;color:#e0fcff}
+
+  .campus-radar{position:relative;overflow:hidden;border-radius:7px;background:#071b2d;
+     border:1px solid #41769c87;margin-bottom:10px}
+  #campus-radar{display:block;width:100%;aspect-ratio:12/7;cursor:crosshair}
+  .campus-radar i{position:absolute;inset:0;pointer-events:none;
+     background:conic-gradient(from 0deg,transparent 304deg,#54ddff26 359deg,transparent 360deg);
+     animation:campus-radar-sweep 7s linear infinite;mix-blend-mode:screen}
+  @keyframes campus-radar-sweep{to{transform:rotate(360deg)}}
+  .campus-replay{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+     padding-bottom:6px;border-bottom:1px solid #619ccc48}
+  .campus-replay input{min-width:54px;width:clamp(60px,19vw,238px);accent-color:#62cfff}
+  .campus-replay output{min-width:77px;font-size:11px;color:#b4e7ff;font-variant-numeric:tabular-nums}
+  .campus-replay button:disabled{opacity:.42;cursor:default}
+  @media(prefers-reduced-motion:reduce){.campus-radar i{animation:none;display:none}}
+  @media(max-width:720px){
+    .campus-immersive #campus-overview,.campus-immersive #campus-inspector{bottom:171px}
+    .cockpit-compass{bottom:390px}
+  }
+
+  .is-hologram .campus-hud-title h1{text-shadow:0 0 16px #39e4ff,0 0 30px #00a8ff}
+  .is-hologram .campus-hud-title::after{background:linear-gradient(90deg,transparent,#55dfff,#bdfff9,#55dfff,transparent)}
+  .is-hologram .campus-radar{border-color:#65e5ff90}
+  .is-hologram #campus-hologram{background:#195576;border-color:#8cecff}
+
+  #campus-density-legend{padding:8px;margin:8px 0 12px;border:1px solid #e5a87280;
+    border-radius:6px;background:#42294c8a;color:#ffe2ce;font-size:11px;line-height:1.5}
+  #campus-density-legend strong,#campus-density-legend span,#campus-density-legend small{display:block}
+  #campus-density-legend span{color:#ffc696}
+  #campus-density[aria-pressed=true]{background:#53375c;border-color:#f5ad87}
+
+  #viewer #campus-connector{position:absolute;inset:0;pointer-events:none;z-index:0}
+  #campus-markers{z-index:1}
+  #campus-sweep{border-color:#77baf4a3;background:linear-gradient(135deg,#25669b,#12354d)}
+
+  .campus-hud-tools [data-immersive-effect][hidden]{display:none}
+  #campus-immersive{font-weight:700;padding-inline:15px;border-color:#8edbff;
+    background:linear-gradient(135deg,#166396,#173454);box-shadow:0 0 13px #64baff46}
+  #campus-immersive[aria-pressed=true]{background:linear-gradient(135deg,#19708c,#284b70);color:#f3fbff}
+  .effects-paused .cockpit-frame,.effects-paused #campus-connector,
+  .effects-paused .campus-radar i,.effects-paused .campus-marker::before,
+  .effects-paused .campus-marker::after{display:none}
 </style>
 </head>
-<body>
+<body class="campus-immersive">
 
+    <div class="campus-scene effects-paused">
+      <aside id="campus-overview" aria-label="校园态势总览">
+        <h4>校园态势总览</h4>
+        <div id="campus-filters" aria-label="筛选风险等级"></div><div id="campus-risk-visual" aria-hidden="true"></div>
+        <div id="campus-density-legend" hidden><strong>楼栋事件密度</strong>
+          <span id="campus-density-source"></span><small>颜色表示楼栋最高风险，光晕范围随记录数增大。</small>
+        </div>
+        <label>数据范围 <select id="campus-period"><option value="all">全部日期</option>
+          <option value="7">最近 7 天</option></select></label>
+        <h4>校园雷达</h4>
+        <div class="campus-radar"><canvas id="campus-radar" width="240" height="140"
+          aria-label="校园预警方位图，楼栋也可从下方队列选择"></canvas><i aria-hidden="true"></i></div>
+        <h4>区域预警队列</h4>
+        <div id="campus-queue"></div><h4>最新事件</h4><div id="campus-feed"></div>
+      </aside>
+      <div id="viewer" aria-label="方山校区三维模型">正在加载模型…</div>
+      <aside id="campus-inspector" aria-label="楼栋事件详情">
+        <h4 id="campus-title">楼栋事件详情</h4>
+        <p id="campus-source" role="status">点击模型或从楼栋列表选择</p>
+        <p id="campus-count"></p>
+        <h5>近七个有记录日期</h5><canvas id="campus-trend-line" width="280" height="78" aria-hidden="true" hidden></canvas><div id="campus-history"></div>
+        <h5>事件、审核与处置</h5><ul id="campus-events"></ul>
+        <details class="campus-data-options"><summary>数据来源与导入</summary>
+        <label><input type="checkbox" id="campus-demo" checked> 显示演示数据</label>
+        <label>导入楼栋事件 JSON <input type="file" id="campus-file" accept=".json,application/json"></label>
+        </details>
+      </aside>
+
+      <div class="cockpit-frame" aria-hidden="true">
+        <div class="rim-top"></div><div class="rim-side rim-left"></div><div class="rim-side rim-right"></div>
+        <div class="rim-bottom"></div><div class="rim-notches"></div>
+      </div>
+      <div class="cockpit-compass" id="campus-compass" aria-label="镜头朝向">
+        <span>镜头朝向</span><div class="cockpit-dial" aria-hidden="true"><i id="campus-needle"></i></div>
+        <strong id="campus-bearing">—</strong>
+      </div>
+      <header class="campus-hud-title">
+        <span>南京晓庄学院 · 方山校区</span>
+        <h1>校园舆情空间态势</h1><span id="campus-flight-status" role="status" hidden></span>
+      </header>
+      <div class="campus-hud-tools" aria-label="模型操作">
+        <div class="campus-replay">
+          <button type="button" id="campus-replay-play" aria-pressed="false">逐日回放</button>
+          <input type="range" id="campus-replay-range" min="0" max="0" value="0" aria-label="回放日期">
+          <output id="campus-replay-date" for="campus-replay-range">全部日期</output>
+          <button type="button" id="campus-replay-reset" disabled>退出回放</button>
+        </div>
+    <p id="building-picker" hidden><label for="building-select">楼栋</label>
+      <select id="building-select"><option value="">未选中</option></select>
+    </p>
+    <button type="button" id="fit-campus" hidden>查看全校</button>
+    <p class="cap" id="building-status" role="status"></p>
+
+        <button type="button" id="campus-density" hidden data-immersive-effect aria-pressed="false">地面态势</button><button type="button" id="campus-lighting" hidden data-immersive-effect aria-pressed="true">场景光效</button><button type="button" id="campus-cinematic" hidden data-immersive-effect aria-pressed="true">影院光效</button><button type="button" id="campus-hologram" hidden data-immersive-effect aria-pressed="false">全息视图</button><button type="button" id="campus-night" hidden data-immersive-effect aria-pressed="false">夜巡光照</button>
+        <button type="button" id="campus-patrol" aria-pressed="false">预警巡览</button>
+        <button type="button" id="campus-sweep" hidden data-immersive-effect>校园掠影</button><button type="button" id="campus-immersive" aria-pressed="false">沉浸模式</button>
+        <button type="button" id="campus-closeup">沙盘近景</button><button type="button" id="campus-panels" aria-pressed="false">纯模型视角</button>
+        <button type="button" id="campus-fullscreen">全屏</button>
+        <a href="docs/离线预览.html">校园漫游</a>
+        <a href="#campus-references">参考资料</a>
+      </div>
+    </div>
+
+<div id="campus-references"></div>
 <h1>南京晓庄学院（方山校区）三维建模 · 资料与在线预览</h1>
 <p class="sub">GitHub 仓库首页 · 参考图、布局数据、云端模型</p>
 
@@ -49,16 +374,7 @@
     <img src="refs/official_01_plan.jpg" alt="方山校区总平面规划图">
     <p class="cap">来源：学校发展规划处。含比例尺、指北针、建筑编号图例、新建/保留建筑分色。<a href="refs/official_01_plan_d.jpg" target="_blank">查看高清版</a></p>
   </div>
-  <div class="pane">
-    <h3>三维校园模型</h3>
-    <div id="viewer" aria-label="方山校区三维模型">正在加载模型…</div>
-    <p id="building-picker" hidden><label for="building-select">楼栋</label>
-      <select id="building-select"><option value="">未选中</option></select>
-    </p>
-    <button type="button" id="fit-campus" hidden>查看全校</button>
-    <p class="cap" id="building-status" role="status"></p>
-    <p class="cap">拖动旋转，滚轮或双指缩放。<a href="docs/离线预览.html">打开离线预览</a></p>
-  </div>
+
 </div>
 
 <h2>二、核心参考图</h2>
@@ -157,27 +473,150 @@ try {
   if (bounds.isEmpty()) throw new Error('模型无可见几何');
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xf6f8fa);
-  scene.add(gltf.scene, new THREE.AmbientLight(0xffffff, 1.5));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+  scene.background = new THREE.Color(0x060e1b);
+  const sky = new THREE.HemisphereLight(0xcfe7ff,0x526680,1.55);
+  scene.add(gltf.scene,sky);
+  const sun = new THREE.DirectionalLight(0xffe4c6,2.05);
   sun.position.set(300, 700, 400);
-  scene.add(sun);
+  sun.castShadow = true;
+  const extent = bounds.getSize(new THREE.Vector3()).length()*.55;
+  sun.shadow.mapSize.set(1536,1536);
+  Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:1,far:2400});
+  sun.shadow.normalBias=.4;
+  sun.shadow.bias=-.00012;
+  sun.target.position.copy(bounds.getCenter(new THREE.Vector3()));
+  scene.add(sun,sun.target);
+  gltf.scene.traverse(mesh => {
+    if (!mesh.isMesh) return;
+    mesh.geometry.computeBoundingBox();
+    const box=mesh.geometry.boundingBox;
+    mesh.castShadow=box.max.y-box.min.y>2.5;
+    mesh.receiveShadow=mesh.material.name !== 'ground' && mesh.material.name !== 'earth';
+  });
+  const fill = new THREE.DirectionalLight(0x80c6ff,.7);
+  fill.position.set(-350,220,-320);
+  scene.add(fill);
+  const deck = new THREE.Group();
+  const footprint = bounds.getSize(new THREE.Vector3());
+  const deckCenter = bounds.getCenter(new THREE.Vector3());
+  deck.position.set(deckCenter.x,bounds.min.y,deckCenter.z);
+  const deckLayer = (extra,height,y,color) => {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(footprint.x+extra,height,footprint.z+extra),
+      new THREE.MeshStandardMaterial({color,metalness:.32,roughness:.56}));
+    slab.position.y=y;
+    deck.add(slab);
+  };
+  deckLayer(14,6,-3.2,0x192d42);
+  deckLayer(42,21,-17,0x0b192f);
+  deckLayer(57,5,-30,0x122842);
+  function deckEdge(extra,y,color,opacity) {
+    const x=(footprint.x+extra)/2,z=(footprint.z+extra)/2;
+    const points = [[-x,-z],[x,-z],[x,z],[-x,z]]
+      .map(([a,b])=>new THREE.Vector3(a,y,b));
+    const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points),
+      new THREE.LineBasicMaterial({color,opacity,transparent:true,depthWrite:false,
+        blending:THREE.AdditiveBlending}));
+    deck.add(edge);
+  }
+  deckEdge(16,-.25,0x4dd2ff,.75);
+  deckEdge(44,-8,0x337bbb,.65);
+  deckEdge(58,-28,0x37b9ef,.58);
+  const edgeStrip = new THREE.MeshBasicMaterial({color:0x4db5e8,transparent:true,opacity:.44,
+    depthWrite:false,blending:THREE.AdditiveBlending});
+  const stripGeometry = new THREE.BoxGeometry(48,.8,2.5);
+  for(const dx of [-1,1])for(const dz of [-1,1]){
+    const x=(footprint.x+15)/2*dx,z=(footprint.z+15)/2*dz;
+    const a = new THREE.Mesh(stripGeometry,edgeStrip);
+    a.position.set(x-25*dx,-.1,z);
+    deck.add(a);
+    const b = new THREE.Mesh(stripGeometry,edgeStrip);
+    b.rotation.y=Math.PI/2;b.position.set(x,-.1,z-25*dz);
+    deck.add(b);
+  }
+  scene.add(deck);
+  const grid = new THREE.GridHelper(3200,64,0x335976,0x152c42);
+  grid.position.set((bounds.min.x+bounds.max.x)/2,bounds.min.y-33,(bounds.min.z+bounds.max.z)/2);
+  grid.material.transparent = true;
+  grid.material.opacity = .22;
+  scene.add(grid);
 
   const sphere = bounds.getBoundingSphere(new THREE.Sphere());
   const camera = new THREE.PerspectiveCamera(45, 1, 1, sphere.radius * 20);
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate=false;
+  renderer.shadowMap.needsUpdate=true;
+  const target = new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:2});
+  const post = new THREE.Scene();
+  const postCamera = new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+  const lens = new THREE.ShaderMaterial({
+    uniforms:{source:{value:target.texture},stepSize:{value:new THREE.Vector2()}},
+    depthTest:false,depthWrite:false,
+    vertexShader:`
+      varying vec2 screenUV;
+      void main(){screenUV=uv;gl_Position=vec4(position.xy,0.,1.);}
+    `,
+    fragmentShader:`
+      uniform sampler2D source;
+      uniform vec2 stepSize;
+      varying vec2 screenUV;
+      vec3 glow(vec2 offset){
+        return max(texture2D(source,screenUV+offset*stepSize).rgb-vec3(.68),vec3(0.));
+      }
+      void main(){
+        vec3 col=texture2D(source,screenUV).rgb;
+        vec3 halo=glow(vec2(0.))*0.14;
+        halo+=(glow(vec2(3.,0.))+glow(vec2(-3.,0.))+glow(vec2(0.,3.))+glow(vec2(0.,-3.)))*.12;
+        halo+=(glow(vec2(7.,7.))+glow(vec2(-7.,7.))+glow(vec2(7.,-7.))+glow(vec2(-7.,-7.)))*.085;
+        col+=halo*.78;
+        col*=1.-.36*smoothstep(.24,.72,length(screenUV-.5));
+        col=col/(1.+max(col-vec3(.8),vec3(0.))*.64);
+        gl_FragColor=vec4(col,1.);
+        #include <colorspace_fragment>
+      }
+    `
+  });
+  post.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),lens));
+  let cinematic = renderer.capabilities.isWebGL2 && !!renderer.extensions.get('EXT_color_buffer_float');
+  const quality = document.getElementById('campus-cinematic');
+  quality.disabled=!cinematic;
+  quality.setAttribute('aria-pressed',String(cinematic));
+  quality.onclick=()=>{
+    cinematic=!cinematic;
+    quality.setAttribute('aria-pressed',String(cinematic));
+    render();
+  };
   host.replaceChildren(renderer.domElement);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(sphere.center);
   controls.zoomToCursor = true;
   controls.minDistance = 5;
   let overview = true;
-  controls.addEventListener("start", () => { overview = false; });
-  const direction = new THREE.Vector3(0.62, 0.7, 0.82).normalize();
+  let cameraFlight = 0;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  controls.addEventListener("start", () => { overview = false; cancelAnimationFrame(cameraFlight); });
+  const direction = new THREE.Vector3(0.56, 0.82, 0.91).normalize();
 
+  let updateMarkers = () => {};
+  const needle = document.getElementById('campus-needle');
+  const bearing = document.getElementById('campus-bearing');
+  const cameraDirection = new THREE.Vector3();
+  let renderingPaused = false;
   function render() {
-    renderer.render(scene, camera);
+    if (renderingPaused) return;
+    if (cinematic) {
+      renderer.setRenderTarget(target);
+      renderer.render(scene,camera);
+      renderer.setRenderTarget(null);
+      renderer.render(post,postCamera);
+    } else renderer.render(scene,camera);
+    updateMarkers();
+    camera.getWorldDirection(cameraDirection);
+    const heading = (Math.round(Math.atan2(cameraDirection.x,-cameraDirection.z)*180/Math.PI)+360)%360;
+    needle.style.transform = 'rotate('+heading+'deg)';
+    bearing.textContent = String(heading).padStart(3,'0')+'°';
   }
 
   function resize() {
@@ -186,14 +625,42 @@ try {
     camera.aspect = width / height;
     if (overview) fitCampus();
     camera.updateProjectionMatrix();
-    renderer.setSize(width, height);
+    renderer.setSize(width,height);
+    const size=renderer.getDrawingBufferSize(new THREE.Vector2());
+    target.setSize(size.x,size.y);
+    lens.uniforms.stepSize.value.set(1/size.x,1/size.y);
     render();
   }
 
+  function flyCamera(target,destination,duration,lift,sideways) {
+    const from=camera.position.clone();
+    const look=controls.target.clone();
+    const travel=destination.clone().sub(from);
+    const side=new THREE.Vector3(-travel.z,0,travel.x).normalize();
+    const mid=from.clone().lerp(destination,.52).addScaledVector(side,sideways);
+    mid.y+=lift;
+    const path=new THREE.QuadraticBezierCurve3(from,mid,destination);
+    overview=false;
+    cancelAnimationFrame(cameraFlight);
+    const start=performance.now();
+    const tick=now=>{
+      const progress=reducedMotion.matches?1:Math.min(1,(now-start)/duration);
+      const t=progress*progress*(3-2*progress);
+      path.getPoint(t,camera.position);
+      controls.target.lerpVectors(look,target,t);
+      controls.update();
+      render();
+      if(progress<1)cameraFlight=requestAnimationFrame(tick);
+    };
+    cameraFlight=requestAnimationFrame(tick);
+  }
+
   function fitCampus() {
+    cancelAnimationFrame(cameraFlight);
     const halfVertical = THREE.MathUtils.degToRad(camera.fov / 2);
     const halfHorizontal = Math.atan(Math.tan(halfVertical) * camera.aspect);
-    const distance = sphere.radius / Math.sin(Math.min(halfVertical, halfHorizontal)) * 1.08;
+    const padding = host.clientWidth > 1050 ? .91 : 1.08;
+    const distance = sphere.radius / Math.sin(Math.min(halfVertical, halfHorizontal)) * padding;
     controls.maxDistance = Math.max(sphere.radius * 5, distance * 1.2);
     camera.far = controls.maxDistance + sphere.radius * 3;
     camera.updateProjectionMatrix();
@@ -240,10 +707,586 @@ try {
   }
 
   const status = document.getElementById('building-status');
+  const nightButton = document.getElementById('campus-night');
+  const stage = host.closest('.campus-scene');
+  const holoButton = document.getElementById('campus-hologram');
+  const hologram = new THREE.Group();
+  hologram.visible=false;
+  scene.add(hologram);
+  let hologramBuilt=false;
+  function buildHologram(){
+    const edges = new THREE.LineBasicMaterial({color:0x53d8ff,transparent:true,
+      opacity:.68,depthWrite:false,blending:THREE.AdditiveBlending});
+    for(const parts of buildings.values()){
+      for(const mesh of new Set(parts)){
+        if(!mesh.geometry)continue;
+        const line = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,37),edges);
+        mesh.updateWorldMatrix(true,false);
+        line.matrix.copy(mesh.matrixWorld);
+        line.matrixAutoUpdate=false;
+        hologram.add(line);
+      }
+    }
+    hologramBuilt=true;
+  }
+  holoButton.onclick=()=>{
+    const active=!hologram.visible;
+    if(active&&!hologramBuilt)buildHologram();
+    hologram.visible=active;
+    holoButton.setAttribute('aria-pressed',String(active));
+    holoButton.textContent=active?'返回沙盘':'全息视图';
+    stage.classList.toggle('is-hologram',active);
+    render();
+  };
+  nightButton.onclick = () => {
+    const night = nightButton.getAttribute('aria-pressed') !== 'true';
+    nightButton.setAttribute('aria-pressed',String(night));
+    nightButton.textContent = night ? '切回实景' : '夜巡光照';
+    stage.classList.toggle('is-night',night);
+    scene.background.setHex(night ? 0x031329 : 0x060e1b);
+    sky.color.setHex(night ? 0x75b6ff : 0xcfe7ff);
+    sky.groundColor.setHex(night ? 0x365680 : 0x526680);
+    sky.intensity = night ? 1.18 : 1.55;
+    sun.color.setHex(night ? 0x83b5ff : 0xffe4c6);
+    sun.intensity = night ? .85 : 2.05;
+    fill.color.setHex(night ? 0x36b7ff : 0x80c6ff);
+    fill.intensity = night ? 1.22 : .7;
+    grid.material.opacity = night ? .42 : .22;
+    render();
+  };
   if (pickable.length) {
     const select = document.getElementById('building-select');
-    const highlight = new THREE.MeshBasicMaterial({ color: 0xf2ae37, side: THREE.DoubleSide });
+    const highlight = new THREE.MeshBasicMaterial({color:0x7779ff, transparent:true,
+      opacity:.78, side:THREE.DoubleSide});
+    const byId = id => document.getElementById(id);
+    const severities = {red:'红色', orange:'橙色', yellow:'黄色'};
+    const exampleBuilding = [...buildings.keys()].find(id => dormShapes.has(id)) || buildings.keys().next().value;
+    const example = [
+      {building_id:exampleBuilding, date:'2026-11-28', level:'yellow', title:'设施报修反馈（演示）', review:'已审核', progress:'已反馈'},
+      {building_id:exampleBuilding, date:'2026-11-30', level:'orange', title:'公共区域服务反馈（演示）', review:'待审核', progress:'待处置'},
+      {building_id:exampleBuilding, date:'2026-12-01', level:'red', title:'分级预警流程（演示）', review:'已审核', progress:'跟进中'}
+    ];
+    const demoIds = [...buildings.keys()].filter(id => dormShapes.has(id));
+    for (const [i,level] of ['red','orange','yellow','orange'].entries()) {
+      const id = demoIds[(i+1)*3];
+      if (id) example.push({building_id:id, date:'2026-12-01',level,
+        title:['宿舍设施投诉','公共秩序反馈','服务咨询','报修进度反馈'][i]+'（演示）',
+        review:i%2?'待审核':'已审核',progress:i%2?'待处置':'跟进中'});
+    }
+    let risk = '';
+    let patrolOrder = [];
+    let patrolTimer = null;
+    let patrolling = false;
+    let patrolIndex = 0;
+    const patrolButton = byId('campus-patrol');
+    const flightStatus = byId('campus-flight-status');
+    const flightRoute = new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({
+      color:0x62dfff,transparent:true,opacity:.77,depthWrite:false,dashSize:9,gapSize:6,
+      blending:THREE.AdditiveBlending
+    }));
+    flightRoute.visible = false;
+    scene.add(flightRoute);
+    function updateRoute(ids) {
+      const stops = ids.map(id => centers.get(id)).filter(box => box && !box.isEmpty())
+        .map(box => {
+          const p = box.getCenter(new THREE.Vector3());
+          p.y = box.max.y+23;
+          return p;
+        });
+      const geometry = new THREE.BufferGeometry().setFromPoints(stops.length>2
+        ? new THREE.CatmullRomCurve3(stops).getPoints(80) : stops);
+      flightRoute.geometry.dispose();
+      flightRoute.geometry=geometry;
+      flightRoute.visible=patrolling&&stops.length>1;
+      if(stops.length>1)flightRoute.computeLineDistances();
+    }
+    function stopPatrol() {
+      clearTimeout(patrolTimer);
+      patrolTimer=null;
+      patrolling=false;
+      flightRoute.visible=false;
+      flightStatus.hidden=true;
+      patrolButton.textContent='预警巡览';
+      patrolButton.setAttribute('aria-pressed','false');
+      render();
+    }
+    function nextPatrol() {
+      if (!patrolling || !patrolOrder.length) { stopPatrol(); return; }
+      const id = patrolOrder[patrolIndex%patrolOrder.length];
+      flightStatus.textContent='预警巡览 '+(patrolIndex%patrolOrder.length+1)+' / '+patrolOrder.length+' · '+label(id);
+      flightStatus.hidden=false;
+      selectBuilding(id);
+      focus(id);
+      patrolIndex++;
+      patrolTimer=setTimeout(nextPatrol,4400);
+    }
+    patrolButton.onclick=()=>{
+      if (patrolling) {stopPatrol();return;}
+      if (!patrolOrder.length) return;
+      patrolling=true;
+      patrolIndex=0;
+      patrolButton.textContent='停止巡览';
+      patrolButton.setAttribute('aria-pressed','true');
+      nextPatrol();
+    };
+    controls.addEventListener('start',()=>{if(patrolling)stopPatrol();});
+    byId('fit-campus').addEventListener('click',()=>{if(patrolling)stopPatrol();});
+    byId('campus-closeup').addEventListener('click',()=>{if(patrolling)stopPatrol();});
+    byId('campus-sweep').addEventListener('click',()=>{if(patrolling)stopPatrol();});
+    let markers = [];
+    let effectsEnabled = true;
+    const effects = new THREE.Group();
+    scene.add(effects);
+    const ringGeometry = new THREE.RingGeometry(.88,1,48);
+    const baseGeometry = new THREE.CircleGeometry(1,48);
+    const beamGeometry = new THREE.CylinderGeometry(.22,1,1,24,1,true);
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = glowCanvas.height = 96;
+    const glowContext = glowCanvas.getContext('2d');
+    const gradient = glowContext.createRadialGradient(48,48,2,48,48,48);
+    gradient.addColorStop(0,'rgba(255,255,255,0.92)');
+    gradient.addColorStop(.19,'rgba(255,255,255,0.48)');
+    gradient.addColorStop(.52,'rgba(255,255,255,0.14)');
+    gradient.addColorStop(1,'rgba(255,255,255,0)');
+    glowContext.fillStyle = gradient;
+    glowContext.fillRect(0,0,96,96);
+    const glowTexture = new THREE.CanvasTexture(glowCanvas);
+    const densityLayer = new THREE.Group();
+    densityLayer.visible=false;
+    scene.add(densityLayer);
+    const densityGeometry = new THREE.PlaneGeometry(1,1);
+    densityGeometry.rotateX(-Math.PI/2);
+    const densityButton = byId('campus-density');
+    let densityRows = [];
+    function drawDensity(rows) {
+      densityRows=rows;
+      for(const patch of [...densityLayer.children]){
+        densityLayer.remove(patch);
+        patch.material.dispose();
+      }
+      if(!densityLayer.visible)return;
+      const demo=byId('campus-demo').checked;
+      byId('campus-density-source').textContent=demo?'演示数据 · 非实际风险分布':'本地导入 · 楼栋归属以文件为准';
+      for(const [id,item] of rows.slice(0,35)){
+        const box=centers.get(id);
+        if(!box||box.isEmpty())continue;
+        const pos=box.getCenter(new THREE.Vector3());
+        const spread=Math.min(155,48+Math.sqrt(item.count)*26);
+        const material=new THREE.MeshBasicMaterial({map:glowTexture,
+          color:effectColors[item.level]||0x54c4ff,transparent:true,opacity:.72,
+          depthWrite:false,blending:THREE.AdditiveBlending,polygonOffset:true,
+          polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+        const patch=new THREE.Mesh(densityGeometry,material);
+        patch.position.set(pos.x,Math.max(.55,box.min.y+.35),pos.z);
+        patch.scale.set(spread,1,spread);
+        densityLayer.add(patch);
+      }
+    }
+    densityButton.onclick=()=>{
+      densityLayer.visible=!densityLayer.visible;
+      densityButton.setAttribute('aria-pressed',String(densityLayer.visible));
+      byId('campus-density-legend').hidden=!densityLayer.visible;
+      drawDensity(densityRows);
+      render();
+    };
+    const effectColors = {red:0xff385f,orange:0xff8c37,yellow:0xffd34c};
+    const reducedEffects = matchMedia('(prefers-reduced-motion: reduce)');
+    const lightingButton = byId('campus-lighting');
+    lightingButton.addEventListener('click', () => {
+      effectsEnabled = !effectsEnabled;
+      effects.visible = effectsEnabled;
+      outlineGroup.visible = effectsEnabled;
+      lightingButton.setAttribute('aria-pressed',String(effectsEnabled));
+      render();
+    });
+    function updateSceneEffects(ordered,id) {
+      for (const group of [...effects.children]) {
+        effects.remove(group);
+        group.traverse(node=>node.material?.dispose());
+      }
+      for (const [key,item] of ordered.slice(0,16)) {
+        const box = centers.get(key);
+        if (!box || box.isEmpty()) continue;
+        const color = effectColors[item.level] || 0x55baff;
+        const size = box.getSize(new THREE.Vector3());
+        const radius = Math.max(9, Math.min(24,Math.hypot(size.x,size.z)*.35));
+        const selected = key===id;
+        const group = new THREE.Group();
+        box.getCenter(group.position);
+        group.position.y = box.max.y + .8;
+        const material = opacity => new THREE.MeshBasicMaterial({color,opacity,
+          transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+        const disk = new THREE.Mesh(baseGeometry,material(selected?.20:.115));
+        disk.rotateX(-Math.PI/2);
+        disk.scale.setScalar(radius);
+        group.add(disk);
+        const ring = new THREE.Mesh(ringGeometry,material(.75));
+        ring.rotateX(-Math.PI/2);
+        group.add(ring);
+        const beam = new THREE.Mesh(beamGeometry,material(.14));
+        const height = selected?42:31;
+        beam.scale.set(radius*.34,height,radius*.34);
+        beam.position.y = height/2;
+        group.add(beam);
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+          color,map:glowTexture,transparent:true,opacity:.76,depthWrite:false,
+          blending:THREE.AdditiveBlending}));
+        glow.position.y = height;
+        glow.scale.set(radius*2.3,radius*2.3,1);
+        group.add(glow);
+        group.userData.animate = phase => {
+          ring.scale.setScalar(radius*(.66+phase*.70));
+          ring.material.opacity = (1-phase)*.78;
+          beam.material.opacity = .105+.08*Math.sin(phase*Math.PI);
+          glow.material.opacity = .60+.30*Math.sin(phase*Math.PI);
+        };
+        group.userData.animate(.22);
+        effects.add(group);
+      }
+    }
+    let lastEffectFrame = 0;
+    function animateEffects(now) {
+      requestAnimationFrame(animateEffects);
+      if (document.hidden || reducedEffects.matches || !effectsEnabled ||
+          !effects.children.length || now-lastEffectFrame<41) return;
+      lastEffectFrame=now;
+      effects.children.forEach((group,index) => group.userData.animate((now/2150+index*.21)%1));
+      render();
+    }
+    requestAnimationFrame(animateEffects);
+    const layer = document.createElement('div');
+    layer.id = 'campus-markers';
+    host.append(layer);
+    const centers = new Map();
+    for (const mesh of pickable) {
+      const id = buildingByMesh.get(mesh);
+      if (!centers.has(id)) centers.set(id,new THREE.Box3());
+      centers.get(id).expandByObject(mesh);
+    }
+    const projected = new THREE.Vector3();
+    const connector=document.createElement('canvas');
+    connector.id='campus-connector';
+    connector.setAttribute('aria-hidden','true');
+    host.append(connector);
+    const linkContext=connector.getContext('2d');
+    const rooftop=new THREE.Vector3();
+    function drawConnector(){
+      const pane=byId('campus-inspector');
+      const box=centers.get(select.value);
+      const width=host.clientWidth,height=host.clientHeight;
+      if(connector.width!==width||connector.height!==height){
+        connector.width=width;connector.height=height;
+      }
+      const ctx=linkContext;
+      ctx.clearRect(0,0,width,height);
+      if(!box||box.isEmpty()||stage.classList.contains('is-clean')||width<760)return;
+      box.getCenter(rooftop);rooftop.y=box.max.y+3;
+      projected.copy(rooftop).project(camera);
+      if(projected.z < -1 || projected.z > 1 || Math.abs(projected.x)>.98 || Math.abs(projected.y)>.98)return;
+      const x=(projected.x*.5+.5)*width,y=(.5-projected.y*.5)*height;
+      const targetEdge=pane.offsetLeft-6;
+      const panelTop=pane.offsetTop+31;
+      if(x>targetEdge-15)return;
+      const knee=targetEdge-Math.min(65,(targetEdge-x)*.34);
+      const fade=ctx.createLinearGradient(x,y,targetEdge,panelTop);
+      fade.addColorStop(0,'#8be8ff');
+      fade.addColorStop(1,'#68c9f395');
+      ctx.strokeStyle=fade;ctx.lineWidth=1.25;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(knee,y);ctx.lineTo(targetEdge,panelTop);ctx.stroke();
+      ctx.fillStyle='#a3efff';ctx.beginPath();ctx.arc(x,y,3.1,0,Math.PI*2);ctx.fill();
+    }
+    updateMarkers = () => {
+      drawConnector();
+      for (const {button,point} of markers) {
+        projected.copy(point).project(camera);
+        const visible = projected.z >= -1 && projected.z <= 1 &&
+          Math.abs(projected.x) <= .98 && Math.abs(projected.y) <= .98;
+        button.hidden = !visible;
+        if (visible) {
+          button.style.left = (projected.x*.5+.5)*100+'%';
+          button.style.top = (.5-projected.y*.5)*100+'%';
+        }
+      }
+    };
+    function focus(id) {
+      const box=centers.get(id);
+      if(!box||box.isEmpty())return;
+      const target=box.getCenter(new THREE.Vector3());
+      const ratio=camera.position.clone().sub(controls.target).normalize();
+      ratio.y=Math.max(.45,ratio.y);
+      const destination=target.clone().add(ratio.setLength(240));
+      const length=camera.position.distanceTo(destination);
+      flyCamera(target,destination,1100,Math.min(140,length*.17),Math.min(100,length*.12));
+    }
+    let imported = [];
+    let dataSource = '';
+    let importRequest = 0;
+    const radar = byId('campus-radar');
+    const radarContext = radar.getContext('2d');
+    const radarPoints = [];
+    const range = byId('campus-replay-range');
+    const replayButton = byId('campus-replay-play');
+    const replayReset = byId('campus-replay-reset');
+    let calendar = [];
+    let replayDay = '';
+    let replayTimer = null;
+
+    function stopReplay() {
+      clearInterval(replayTimer);
+      replayTimer=null;
+      replayButton.textContent='逐日回放';
+      replayButton.setAttribute('aria-pressed','false');
+    }
+    function renderCalendar(rows) {
+      calendar=[...new Set(rows.map(row=>row.date).filter(date=>/^\d{4}-\d{2}-\d{2}$/.test(date)))].sort();
+      if (replayDay && !calendar.includes(replayDay)) {
+        replayDay='';
+        stopReplay();
+      }
+      range.max=String(Math.max(0,calendar.length-1));
+      range.value=String(replayDay ? calendar.indexOf(replayDay) : Math.max(0,calendar.length-1));
+      range.disabled=!calendar.length;
+      replayButton.disabled=!calendar.length;
+      replayReset.disabled=!replayDay;
+      byId('campus-replay-date').textContent=replayDay||'全部日期';
+    }
+    function showDay(day) {
+      replayDay=day||'';
+      showEvents(select.value);
+    }
+    range.oninput=()=>{stopReplay();showDay(calendar[Number(range.value)]);};
+    replayReset.onclick=()=>{stopReplay();showDay('');};
+    replayButton.onclick=()=>{
+      if(replayTimer!==null){stopReplay();return;}
+      if(!calendar.length)return;
+      showDay(calendar[0]);
+      if(calendar.length<2)return;
+      replayButton.textContent='暂停回放';
+      replayButton.setAttribute('aria-pressed','true');
+      replayTimer=setInterval(()=>{
+        const next=calendar.indexOf(replayDay)+1;
+        if(next>=calendar.length){stopReplay();return;}
+        showDay(calendar[next]);
+      },2100);
+    };
+    function drawRadar(ordered,selected) {
+      const ctx=radarContext,w=radar.width,h=radar.height;
+      const extent=bounds.getSize(new THREE.Vector3());
+      const scale=Math.min((w-24)/extent.x,(h-16)/extent.z);
+      const unit=(x,z)=>[w/2+(x-sphere.center.x)*scale,h/2+(z-sphere.center.z)*scale];
+      ctx.clearRect(0,0,w,h);
+      ctx.strokeStyle='#234f6e';ctx.lineWidth=1;
+      for(const r of [20,39,59]){
+        ctx.beginPath();ctx.arc(w/2,h/2,r,0,Math.PI*2);ctx.stroke();
+      }
+      ctx.beginPath();ctx.moveTo(w/2,8);ctx.lineTo(w/2,h-8);ctx.moveTo(15,h/2);ctx.lineTo(w-15,h/2);ctx.stroke();
+      ctx.fillStyle='#4484a8';
+      for(const box of centers.values()){
+        if(box.isEmpty())continue;
+        const [x,y]=unit(box.min.x,box.min.z);
+        ctx.fillRect(x,y,Math.max(1,(box.max.x-box.min.x)*scale),Math.max(1,(box.max.z-box.min.z)*scale));
+      }
+      radarPoints.length=0;
+      for(const [id,item] of ordered){
+        const box=centers.get(id);
+        if(!box||box.isEmpty())continue;
+        const p=box.getCenter(new THREE.Vector3());
+        const [x,y]=unit(p.x,p.z);
+        radarPoints.push({id,x,y});
+        ctx.fillStyle={red:'#ff6d89',orange:'#ffaf61',yellow:'#ffe06d'}[item.level]||'#72dfff';
+        ctx.beginPath();ctx.arc(x,y,id===selected?5:3,0,Math.PI*2);ctx.fill();
+        if(id===selected){ctx.strokeStyle='#e1f5ff';ctx.stroke();}
+      }
+    }
+    radar.addEventListener('click',event=>{
+      const rect=radar.getBoundingClientRect();
+      const x=(event.clientX-rect.left)*radar.width/rect.width;
+      const y=(event.clientY-rect.top)*radar.height/rect.height;
+      let closest, distance=10;
+      for(const point of radarPoints){
+        const d=Math.hypot(x-point.x,y-point.y);
+        if(d<distance){distance=d;closest=point;}
+      }
+      if(closest){if(patrolling)stopPatrol();selectBuilding(closest.id);focus(closest.id);}
+    });
+    function activeRows() {
+      const all = byId('campus-demo').checked ? example : imported;
+      if (byId('campus-period').value === 'all') return all;
+      const date = byId('campus-demo').checked ? new Date('2026-12-01T00:00:00Z') : new Date();
+      date.setUTCDate(date.getUTCDate()-6);
+      const cutoff = date.toISOString().slice(0,10);
+      const end = byId('campus-demo').checked ? '2026-12-01' : new Date().toISOString().slice(0,10);
+      return all.filter(row => /^\d{4}-\d{2}-\d{2}$/.test(row.date) && row.date >= cutoff && row.date <= end);
+    }
+    function syncOverview(id, all) {
+      const makeButton = (title, action) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = title; button.onclick = action;
+        return button;
+      };
+      byId('campus-filters').replaceChildren(...['',...Object.keys(severities)].map(level => {
+        const count = all.filter(row => !level || row.level === level).length;
+        const button = makeButton((severities[level] || '全部')+' '+count,() => {
+          risk = level; showEvents(select.value);
+          byId('campus-filters').querySelector('[aria-pressed=true]')?.focus();
+        });
+        button.setAttribute('aria-pressed',String(risk===level));
+        return button;
+      }));
+      const active = all.filter(row => !risk || row.level===risk);
+      const colors = {red:'#ff638b',orange:'#ffaa5a',yellow:'#ffe077'};
+      byId('campus-risk-visual').replaceChildren(...Object.entries(colors).map(([level,color]) => {
+        const segment = document.createElement('i');
+        segment.style.width = (100*active.filter(row=>row.level===level).length/Math.max(1,active.length))+'%';
+        segment.style.background=color;
+        return segment;
+      }));
+      const grouped = new Map();
+      const rank = {red:3,orange:2,yellow:1};
+      for (const row of all) {
+        if (risk && row.level !== risk) continue;
+        const item = grouped.get(row.building_id) || {count:0,level:''};
+        item.count++;
+        if ((rank[row.level] || 0) > (rank[item.level] || 0)) item.level=row.level;
+        grouped.set(row.building_id,item);
+      }
+      const ordered = [...grouped].sort((a,b) =>
+        (rank[b[1].level]||0)-(rank[a[1].level]||0) || b[1].count-a[1].count);
+      drawRadar(ordered,id);
+      drawDensity(ordered);
+      patrolOrder = ordered.map(([key])=>key).slice(0,8);
+      patrolButton.disabled=!patrolOrder.length;
+      if (!patrolOrder.length && patrolling) stopPatrol();
+      updateRoute(patrolOrder);
+      const go = key => {if(patrolling)stopPatrol();selectBuilding(key);focus(key);};
+      const queue = byId('campus-queue');
+      queue.replaceChildren(...ordered.map(([key,item]) =>
+        makeButton(label(key)+' · '+(severities[item.level]||'待研判')+' · '+item.count+' 条',()=>go(key))));
+      if (!ordered.length) queue.textContent='暂无匹配区域';
+      const feed = byId('campus-feed');
+      const newest = all.filter(row => !risk || row.level===risk)
+        .sort((a,b) => b.date.localeCompare(a.date)).slice(0,8);
+      feed.replaceChildren(...newest.map(row => makeButton(
+        (severities[row.level] || '待研判')+' · '+row.title,()=>go(row.building_id))));
+      if (!newest.length) feed.textContent='暂无匹配事件';
+      markers = ordered.slice(0,35).flatMap(([key,item]) => {
+        const box = centers.get(key);
+        if (!box || box.isEmpty()) return [];
+        const point = box.getCenter(new THREE.Vector3());
+        point.y = box.max.y + 6;
+        const button = makeButton(String(item.count), () => go(key));
+        button.className='campus-marker'; button.dataset.level=item.level;
+        button.setAttribute('aria-label',label(key)+' '+item.count+' 条，定位楼栋');
+        if (id===key) button.setAttribute('aria-current','true');
+        return [{button,point}];
+      });
+      layer.replaceChildren(...markers.map(marker => marker.button));
+      updateSceneEffects(ordered,id);
+      render();
+    }
+    byId('campus-period').addEventListener('change',()=>{stopReplay();showDay('');});
+    function showEvents(id) {
+      const demo = byId('campus-demo').checked;
+      const dated = activeRows();
+      renderCalendar(dated);
+      const all = replayDay ? dated.filter(row=>row.date===replayDay) : dated;
+      syncOverview(id,all);
+      const rows = all.filter(row => row.building_id === id && (!risk || row.level === risk))
+        .sort((a,b) => b.date.localeCompare(a.date));
+      byId('campus-title').textContent = id ? label(id) : '楼栋事件详情';
+      byId('campus-source').textContent = demo ? '演示数据 · 用于展示交互' : (dataSource || '请导入事件文件');
+      const counts = Object.keys(severities).map(level =>
+        severities[level] + ' ' + rows.filter(row => row.level === level).length);
+      byId('campus-count').textContent = id ? rows.length + ' 条 ｜ ' + counts.join(' · ') : '请选择楼栋';
+      const days = new Map();
+      for (const row of rows) if (/^\d{4}-\d{2}-\d{2}$/.test(row.date)) {
+        days.set(row.date, (days.get(row.date) || 0) + 1);
+      }
+      const recent = [...days].sort().slice(-7);
+      const peak = Math.max(1,...recent.map(([,count]) => count));
+      byId('campus-history').replaceChildren(...recent.map(([date,count]) => {
+        const line = document.createElement('div');
+        const bar = document.createElement('progress');
+        bar.max = peak; bar.value = count;
+        bar.setAttribute('aria-label',date + ' ' + count + ' 条');
+        line.append(date + ' ',bar,' ' + count);
+        return line;
+      }));
+      if (!recent.length) byId('campus-history').textContent = '暂无日期记录';
+      const chart = byId('campus-trend-line');
+      chart.hidden = !recent.length;
+      if (recent.length) {
+        const ctx = chart.getContext('2d');
+        const {width,height} = chart;
+        ctx.clearRect(0,0,width,height);
+        const points=recent.map(([,count],i)=>[
+          recent.length===1 ? width/2 : 14+i*(width-28)/(recent.length-1),
+          height-12-count*(height-24)/peak
+        ]);
+        ctx.strokeStyle='#315370';ctx.lineWidth=1;
+        for (const y of [12,39,66]) {
+          ctx.beginPath();ctx.moveTo(10,y);ctx.lineTo(width-10,y);ctx.stroke();
+        }
+        ctx.beginPath();
+        points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+        ctx.strokeStyle='#6fe0ff';ctx.lineWidth=2;ctx.stroke();
+        ctx.fillStyle='#a9ecff';
+        for (const [x,y] of points) {
+          ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+        }
+      }
+      byId('campus-events').replaceChildren(...rows.map(row => {
+        const item = document.createElement('li');
+        item.textContent = [row.date, severities[row.level] || '等级待核实', row.title,
+          '审核 ' + (row.review || '待核实'), '处置 ' + (row.progress || '待核实')].filter(Boolean).join(' · ');
+        return item;
+      }));
+      if (!rows.length) {
+        const empty = document.createElement('li'); empty.textContent = '暂无该楼栋事件';
+        byId('campus-events').append(empty);
+      }
+    }
+    byId('campus-demo').addEventListener('change', () => {
+      stopReplay(); replayDay='';
+      if (byId('campus-demo').checked && !select.value) selectBuilding(exampleBuilding);
+      else showEvents(select.value);
+    });
+    byId('campus-file').addEventListener('change', async event => {
+      const request = ++importRequest;
+      const [file] = event.target.files;
+      if (!file) return;
+      try {
+        if (file.size > 4 * 1024 * 1024) throw Error('文件超过 4 MB');
+        const json = JSON.parse(await file.text());
+        if (request !== importRequest) return;
+        const rows = Array.isArray(json) ? json : json?.events || json?.records;
+        if (!Array.isArray(rows) || rows.length > 3000) throw Error('需要不超过 3000 条的事件数组');
+        const text = (value, limit=120) => String(value ?? '').trim().slice(0,limit);
+        const normalized = [];
+        for (const row of rows) {
+          const id = text(row?.building_id);
+          const title = text(row?.title,500);
+          if (!buildings.has(id) || !title) continue;
+          normalized.push({building_id:id,title,date:text(row.date),level:text(row.level).toLowerCase(),
+            review:text(row.review),progress:text(row.progress)});
+        }
+        if (!normalized.length) throw Error('没有可匹配的记录，请检查 building_id 和 title');
+        imported = normalized;
+        dataSource = '本地导入 ' + normalized.length + ' 条 · 跳过 ' + (rows.length-normalized.length) + ' 条';
+        stopReplay(); replayDay='';
+        byId('campus-demo').checked = false;
+        risk = '';
+        selectBuilding(normalized[0].building_id);
+      } catch (error) {
+        if (request === importRequest) byId('campus-source').textContent = '导入失败 · ' + error.message;
+      }
+    });
     const originals = new Map();
+    const outlineGroup = new THREE.Group();
+    scene.add(outlineGroup);
+    const outlineMaterial = new THREE.LineBasicMaterial({
+      color:0x9cbdff,transparent:true,opacity:.74,depthWrite:false,blending:THREE.AdditiveBlending
+    });
     const floorPicker = document.createElement('label');
     floorPicker.hidden = true;
     floorPicker.textContent = '楼层 ';
@@ -286,9 +1329,35 @@ try {
     function selectBuilding(id) {
       for (const [mesh, material] of originals) mesh.material = material;
       originals.clear();
+      for (const line of [...outlineGroup.children]) {
+        outlineGroup.remove(line);
+        line.geometry.dispose();
+      }
+      outlineGroup.visible = effectsEnabled;
+      const selectedBox = centers.get(id);
+      if(selectedBox && !selectedBox.isEmpty()){
+        const cp=selectedBox.getCenter(new THREE.Vector3());
+        const scale=selectedBox.getSize(new THREE.Vector3());
+        const corners=[];
+        const reachX=Math.max(scale.x/2+5,8),reachZ=Math.max(scale.z/2+5,8);
+        for(let i=0;i<64;i++){
+          const angle=i*Math.PI/32;
+          corners.push(new THREE.Vector3(cp.x+Math.cos(angle)*reachX,
+            selectedBox.min.y+.38,cp.z+Math.sin(angle)*reachZ));
+        }
+        const selectionRing=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners),outlineMaterial);
+        outlineGroup.add(selectionRing);
+      }
       for (const mesh of buildings.get(id) || []) {
         originals.set(mesh, mesh.material);
         mesh.material = highlight;
+        if (mesh.geometry) {
+          const line = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry,32),outlineMaterial);
+          mesh.updateWorldMatrix(true,false);
+          line.matrix.copy(mesh.matrixWorld);
+          line.matrixAutoUpdate = false;
+          outlineGroup.add(line);
+        }
       }
       select.value = id;
       const floors = dorms[id]?.[0];
@@ -301,6 +1370,7 @@ try {
         ? '已选中 ' + label(id) + ' · 规划图 ' + floors + ' 层 · 楼层高度示意'
         : id ? '已选中 ' + label(id) : '点击模型或从列表选择楼栋。';
       showFloors(id);
+      showEvents(id);
     }
 
     const raycaster = new THREE.Raycaster();
@@ -331,11 +1401,71 @@ try {
       selectBuilding(hit ? buildingByMesh.get(hit.object) : '');
     });
     select.addEventListener('change', () => selectBuilding(select.value));
-    status.textContent = '点击模型或从列表选择楼栋。';
+    selectBuilding(exampleBuilding);
   } else {
     status.textContent = '当前模型版本支持浏览，楼栋点选随下次模型重建启用。';
   }
 
+  const panelButton = document.getElementById('campus-panels');
+  const fullscreen = document.getElementById('campus-fullscreen');
+  document.getElementById('campus-sweep').onclick = () => {
+    const angle = new THREE.Vector3(-.78,.47,.72).normalize();
+    const target = sphere.center.clone();
+    const position = target.clone().addScaledVector(angle,sphere.radius*1.48);
+    flyCamera(target,position,2700,sphere.radius*.34,sphere.radius*.24);
+  };
+  document.getElementById('campus-closeup').onclick = () => {
+    cancelAnimationFrame(cameraFlight);
+    overview = false;
+    controls.target.copy(sphere.center);
+    camera.position.copy(sphere.center).addScaledVector(direction, sphere.radius * 1.6);
+    controls.update(); render();
+  };
+  panelButton.addEventListener('click', () => {
+    const clean = stage.classList.toggle('is-clean');
+    panelButton.setAttribute('aria-pressed',String(clean));
+    panelButton.textContent = clean ? '恢复数据面板' : '纯模型视角';
+    render();
+  });
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await stage.requestFullscreen();
+    } catch { fullscreen.textContent = '全屏不可用'; }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    fullscreen.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
+  });
+  const immersiveButton=document.getElementById('campus-immersive');
+  // Register future scene effects here to keep one public control.
+  const visualEffects=['night','hologram','density','cinematic','lighting']
+    .map(name=>document.getElementById('campus-'+name));
+  let hasPlayedEntrance=false;
+  function setImmersive(enabled) {
+    if(!enabled)cancelAnimationFrame(cameraFlight);
+    renderingPaused=true;
+    try {
+      for(const effect of visualEffects) {
+        if(!effect.disabled && (effect.getAttribute('aria-pressed')==='true')!==enabled) effect.click();
+      }
+      deck.visible=enabled;
+      grid.visible=enabled;
+      stage.classList.toggle('effects-paused',!enabled);
+      immersiveButton.setAttribute('aria-pressed',String(enabled));
+      immersiveButton.textContent=enabled?'退出沉浸模式':'沉浸模式';
+    } finally {renderingPaused=false;}
+    render();
+  }
+  immersiveButton.onclick=()=>{
+    const next=immersiveButton.getAttribute('aria-pressed')!=='true';
+    setImmersive(next);
+    if(next&&!hasPlayedEntrance){
+      hasPlayedEntrance=true;
+      document.getElementById('campus-sweep').click();
+    }
+  };
+  setImmersive(false);
   controls.addEventListener('change', render);
   new ResizeObserver(resize).observe(host);
   resize();
