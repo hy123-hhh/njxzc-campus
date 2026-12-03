@@ -2,46 +2,30 @@ name: build-campus-model
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'data/layout.csv'
-      - 'scripts/build_layout.py'
-      - '.github/workflows/build-model.yml'
 
 permissions:
-  contents: write
-
-concurrency:
-  group: campus-layout
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Generate layout model (cloud only)
-        run: python scripts/build_layout.py
-
-      - name: Commit generated model
+      - name: Rebuild the shared scene
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add models/
-          if git diff --staged --quiet; then
-            echo "模型无变化，跳过提交"
-          else
-            git commit -m "chore: 云端生成布局级白模 [skip ci]"
-            git push
-          fi
+          python scripts/sync_scene_catalog.py
+          node scripts/build_synced_scene.mjs
+          python scripts/verify_synced_scene.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campus-shared-models
+          path: |
+            models/campus_textured.glb
+            models/campus_geometry.glb
+            models/campus_layout.glb

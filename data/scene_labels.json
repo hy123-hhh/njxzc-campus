@@ -1,0 +1,18 @@
+{
+  "teaching_groups": {
+    "building_025a": "行知楼",
+    "building_025b": "行知楼",
+    "building_025c": "元培楼",
+    "building_025d": "元培楼",
+    "building_025g": "叔愚楼",
+    "building_025h": "叔愚楼",
+    "building_025i": "鹤琴楼",
+    "building_025j": "鹤琴楼"
+  },
+  "landmarks": {
+    "中心报告厅": [
+      52,
+      -81
+    ]
+  }
+}

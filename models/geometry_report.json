@@ -1,15 +1,11 @@
 {
-  "source": "refs/official_01_plan_d.jpg 逐像素轮廓提取",
-  "accuracy": "形状与官方总平面图 1:1；坐标为线性映射示意值，非测绘成果",
-  "polygons": 177,
-  "primitives": 286,
-  "triangles": 6416,
-  "glb_bytes": 560460,
-  "preview_bytes": 2893182,
-  "by_class": {
-    "building": 110,
-    "water": 6,
-    "green": 55,
-    "road": 6
-  }
+  "stage": "共享场景同步版",
+  "source_edition": "d701e1a1d63b",
+  "footprint_parts": 111,
+  "dorms": 35,
+  "bytes": 12263012,
+  "surfaces": 1402,
+  "building_ids": 87,
+  "source": "d701e1a1d63b",
+  "checksum": "d67b39a4e4cc5a2077da9cef1318f17e7f876116923643dd427cfb3a9fa055cc"
 }
