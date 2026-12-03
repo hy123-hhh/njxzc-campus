@@ -1,0 +1,23 @@
+{
+  "textured": {
+    "bytes": 11899488,
+    "surfaces": 1402,
+    "building_ids": 87,
+    "source": "d701e1a1d63b",
+    "checksum": "bdb6bc4bbcfd8505c917ecd57b62518ef27dde006eca2e711d7cac9d2afaa382"
+  },
+  "geometry": {
+    "bytes": 12263012,
+    "surfaces": 1402,
+    "building_ids": 87,
+    "source": "d701e1a1d63b",
+    "checksum": "d67b39a4e4cc5a2077da9cef1318f17e7f876116923643dd427cfb3a9fa055cc"
+  },
+  "layout": {
+    "bytes": 4709088,
+    "surfaces": 1402,
+    "building_ids": 87,
+    "source": "d701e1a1d63b",
+    "checksum": "66f05d5d241a4905ce4b887c98b18c85c4bbd5338157bc82ed4002de2c5259be"
+  }
+}

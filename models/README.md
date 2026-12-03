@@ -1,28 +1,22 @@
-# 模型产物
+# 方山校园 3D 模型同步产物
 
-本目录的模型由云端 GitHub Actions 自动生成（push 后触发 `.github/workflows/` 下的构建流程），并随构建自动发布到 GitHub Pages。
+| 文件 | 用途 |
+|---|---|
+| `campus_textured.glb` | 正式 3D 交互系统默认材质版。 |
+| `campus_geometry.glb` | 同轮廓几何检查版；交互入口可用 `?model=geometry`。 |
+| `campus_layout.glb` | 同轮廓轻量布局版；交互入口可用 `?model=layout`。 |
+| `synced_scene_report.json` | 三份 GLB 的场景来源版本与完整性校验值。 |
 
-## 产物
+三份 GLB 的建筑和环境形体与 `docs/离线预览.html` 使用同一套场景。正式网站优先使用 WebGL；不能启用时在同一页嵌入轻量离线模型，仍可缩放、平移、选宿舍和漫游。
 
-| 文件 | 说明 | 状态 |
-|---|---|---|
-| **`campus_textured.glb`** | **当前正式模型（看这个）**：真实规划图地面 + 徽派楼栋分色（深灰/蓝灰/橙黄顶）+ 立体操场（跑道环+绿茵场）+ 16F 高楼 + 1454 棵树 + 八大功能页签场景，约 10.9MB | ✅ 最新 |
-| `campus_geometry.glb` | 几何提取中间产物：纯色体块（无贴图地面），供建模管线校验轮廓用 | 中间产物 |
-| `materials_report.json` / `geometry_report.json` | 构建报告：材质、三角面数、体积等 | 报告 |
+修改场景后在云端运行：
 
-> 注意：`campus_layout.glb`（布局级白模，2026-11-11 的中间版本）已移除，避免与正式模型混淆。查看模型请认准 **campus_textured.glb**。
+```bash
+python scripts/sync_scene_catalog.py
+node scripts/build_synced_scene.mjs
+python scripts/verify_synced_scene.py
+```
 
-## 生成方式
+`data/dorm_shapes.json` 管理宿舍位置和确证楼层；未核实层数为 `null`。旧的 CSV 布局及旧版建模脚本仅供历史参考，与当前的 GLB 生成分开。所有模型均为教学示意，非测绘或导航数据。未提交公开发布前，本地修改不影响线上站点。
 
-推送 `scripts/` 下的建模脚本（extract_outlines / refine_geometry / fix_layout / extract_trees / build_geometry / build_materials）会自动触发云端构建：重跑提取与修正管线 → 生成 GLB 与离线预览 → 自动提交产物 → 部署 GitHub Pages。
-
-本地离线预览：`docs/离线预览.html`（与 GLB 同源生成，双击即可看，不需要联网）。
-
-## 在线查看
-
-GitHub Pages 地址（构建成功后自动更新）：
-`https://hy123-hhh.github.io/njxzc-campus/docs/离线预览.html`
-
-## 精度声明
-
-坐标来自官方总平面图逐像素提取（100m 比例尺定标），属**布局级示意，非测绘坐标**。成果为教学展示用途，不作导航或工程依据。
+Windows 本地查看：在仓库内执行 `python scripts/open_campus.py --open`，只启动本机预览，不重新生成模型。

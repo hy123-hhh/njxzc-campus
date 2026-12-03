@@ -7,19 +7,16 @@ on:
     paths:
       - 'index.html'
       - 'vendor/**'
-      - 'data/layout.csv'
-      - 'refs/official_*'
-      - 'scripts/extract_outlines.py'
-      - 'scripts/refine_geometry.py'
-      - 'scripts/build_geometry.py'
-      - 'scripts/build_materials.py'
-      - 'scripts/fix_layout.py'
-      - 'scripts/extract_trees.py'
+      - 'docs/离线预览.html'
+      - 'data/outlines.json'
+      - 'data/dorm_shapes.json'
+      - 'data/scene_labels.json'
+      - 'scripts/build_synced_scene.mjs'
+      - 'scripts/sync_scene_catalog.py'
       - '.github/workflows/build-geometry.yml'
 
 permissions:
-  actions: read
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -31,39 +28,20 @@ jobs:
   extract:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Install image dependencies
-        run: pip install --quiet numpy opencv-python-headless shapely
-
-      - name: Extract real outlines from official master plan
-        run: python scripts/extract_outlines.py
-
-      - name: Split buildings and calibrate scale from plan ruler
-        run: python scripts/refine_geometry.py
-
-      - name: Layout audit fix (delete field mis-builds, add missing buildings, pond exclusion)
-        run: python scripts/fix_layout.py
-
-      - name: Extract tree positions from plan
-        run: python scripts/extract_trees.py
-
-      - name: Extrude outlines to GLB
-        run: python scripts/build_geometry.py
-
-      - name: Apply procedural materials and lighting preview
-        run: python scripts/build_materials.py
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Assemble public preview
+      - name: Validate catalog and build all model variants
+        run: |
+          python scripts/sync_scene_catalog.py
+          node scripts/build_synced_scene.mjs
+          python scripts/verify_synced_scene.py
+      - uses: actions/configure-pages@v5
+      - name: Assemble public preview from allowlisted project assets
         run: |
           mkdir -p _site/{refs,docs,data,models}
           cp index.html _site/
@@ -71,26 +49,10 @@ jobs:
           cp refs/official_* _site/refs/
           cp docs/离线预览.html docs/参考图核对页.html _site/docs/
           cp data/layout.csv _site/data/
-          cp models/campus_textured.glb _site/models/
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+          cp models/campus_textured.glb models/campus_geometry.glb models/campus_layout.glb _site/models/
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: '_site'
-
-      - name: Commit generated geometry
-        continue-on-error: true
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/outlines.json data/trees.json data/extract_stats.json data/scale_info.json data/refine_report.json docs/outline_overlay.jpg docs/scale_crop.png docs/离线预览.html docs/materials/ models/
-          if git diff --staged --quiet; then
-            echo "无变化，跳过提交"
-          else
-            git commit -m "feat: 按官方总平面图逐像素提取真实轮廓并挤出三维模型 [skip ci]"
-            git push
-          fi
-
   deploy:
     needs: extract
     runs-on: ubuntu-latest
